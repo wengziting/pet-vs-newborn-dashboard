@@ -15,7 +15,10 @@
 header{background:linear-gradient(135deg,#7c4a2d,#c96f2e);color:#fff;padding:2.6rem 1.2rem 2.2rem;text-align:center}
 header h1{margin:0 0 .4rem;font-size:clamp(1.5rem,4.5vw,2.4rem)}header p{margin:0;opacity:.92}
 main{max-width:980px;margin:0 auto;padding:1.2rem}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:-2.2rem 0 1.2rem}
+.picker{display:flex;align-items:center;gap:.7rem;margin:-2.2rem 0 1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem 1.1rem;box-shadow:0 4px 14px rgba(124,74,45,.08)}
+.picker label{font-weight:700}
+.picker select{font-size:1rem;padding:.45rem .7rem;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:0 0 1.2rem}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;box-shadow:0 4px 14px rgba(124,74,45,.08)}
 .kpi .num{font-size:1.9rem;font-weight:800;color:var(--accent)}.kpi .lab{color:var(--muted);font-size:.92rem}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;margin-bottom:1.2rem}
@@ -36,15 +39,16 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <p>台灣寵物登記與新生兒出生趨勢分析（2015–2025）</p>
 </header>
 <main>
+<div class="picker"><label for="region">選擇地區</label><select id="region"></select><span style="color:var(--muted);font-size:.92rem">KPI、折線與資料表會同步切換</span></div>
 <div class="kpis">
-<div class="kpi"><div class="num">2018</div><div class="lab">犬貓新登記首次超過新生兒的年份</div></div>
-<div class="kpi"><div class="num">2.38 倍</div><div class="lab">2025 年毛孩新登記 ÷ 新生兒（25.7 萬 vs 10.8 萬）</div></div>
-<div class="kpi"><div class="num">2023</div><div class="lab">光是貓的新登記就超過新生兒的年份</div></div>
-<div class="kpi"><div class="num">22 / 22</div><div class="lab">2025 年毛孩贏新生兒的縣市數（金門 1.92 倍，第 16 名）</div></div>
+<div class="kpi"><div class="num" id="kpiCross">–</div><div class="lab" id="kpiCrossLab">犬貓新登記首次超過新生兒的年份</div></div>
+<div class="kpi"><div class="num" id="kpiRatio">–</div><div class="lab" id="kpiRatioLab">2025 年毛孩新登記 ÷ 新生兒</div></div>
+<div class="kpi"><div class="num" id="kpiCat">–</div><div class="lab" id="kpiCatLab">光是貓的新登記就超過新生兒的年份</div></div>
+<div class="kpi"><div class="num" id="kpiRank">–</div><div class="lab" id="kpiRankLab">2025 年毛孩／新生兒比排名</div></div>
 </div>
 
 <section>
-<h2>歷年趨勢：交叉點在 2018 年</h2>
+<h2 id="trendTitle">歷年趨勢</h2>
 <div class="legend">
 <span><span class="dot" style="background:#c96f2e"></span>犬貓新登記合計</span>
 <span><span class="dot" style="background:#3a6ea5"></span>新生兒出生數</span>
@@ -52,7 +56,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <span><span class="dot" style="background:#b23a48"></span>狗新登記</span>
 </div>
 <canvas id="trend" width="920" height="460"></canvas>
-<p>差距是兩邊一起造成的：新生兒十年從 21.4 萬降到 10.8 萬（約腰斬），貓新登記從 5.2 萬漲到 17.7 萬（3.4 倍），狗則從 11.7 萬高峰降到 8.0 萬。推高毛孩總數的是貓，不是狗。</p>
+<p id="trendNote">差距是兩邊一起造成的：新生兒十年從 21.4 萬降到 10.8 萬（約腰斬），貓新登記從 5.2 萬漲到 17.7 萬（3.4 倍），狗則從 11.7 萬高峰降到 8.0 萬。推高毛孩總數的是貓，不是狗。</p>
 </section>
 
 <section>
@@ -62,7 +66,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 </section>
 
 <section>
-<h2>歷年資料表</h2>
+<h2 id="tableTitle">歷年資料表</h2>
 <div class="scroll"><table id="annualTable">
 <thead><tr><th>年</th><th>狗新登記</th><th>貓新登記</th><th>合計</th><th>新生兒</th><th>毛孩／新生兒</th></tr></thead>
 <tbody></tbody></table></div>
@@ -90,47 +94,79 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 </main>
 <footer>小專題資料儀表板 · 資料快照 2026-12-22 · 可安裝為 PWA 離線使用</footer>
 <script>
-const annual=[
-[2015,114660,51501,213598],[2016,117771,61132,208440],[2017,99601,67973,193844],
-[2018,115395,78344,181601],[2019,116515,94470,177767],[2020,112205,99650,165249],
-[2021,108289,120440,153820],[2022,106839,134964,138986],[2023,94468,137537,135571],
-[2024,86481,146419,134856],[2025,79590,177403,107812]];
-const counties=[
+//DATA-START
+const REGIONS={"全國":[[2015,114660,51501,213598],[2016,117771,61132,208440],[2017,99601,67973,193844],[2018,115395,78344,181601],[2019,116515,94470,177767],[2020,112205,99650,165249],[2021,108289,120440,153820],[2022,106839,134964,138986],[2023,94468,137537,135571],[2024,86481,146419,134856],[2025,79590,177403,107812]],"新北市":[[2015,16265,9056,36313],[2016,14217,8323,34331],[2017,11378,7789,31611],[2018,13650,10048,28927],[2019,14928,12496,28387],[2020,14694,13916,26181],[2021,13949,15819,24228],[2022,13419,18896,21557],[2023,12163,19388,18463],[2024,11552,20953,16310],[2025,10812,27262,15337]],"臺北市":[[2015,9390,5301,28987],[2016,8965,6123,27992],[2017,7768,5891,25042],[2018,8262,6720,22849],[2019,8731,8119,21468],[2020,8700,8968,19029],[2021,8430,10301,16695],[2022,7584,11303,14528],[2023,6642,10567,16027],[2024,6088,11116,17122],[2025,5664,13087,12726]],"臺中市":[[2015,15237,10391,26313],[2016,15687,12209,25655],[2017,13023,12843,24338],[2018,14199,13999,22646],[2019,14194,15277,21602],[2020,14334,16452,19613],[2021,13498,18599,18304],[2022,12510,21029,17880],[2023,11066,21453,17035],[2024,9722,21863,16112],[2025,8717,24908,12706]],"臺南市":[[2015,14502,3169,15769],[2016,14887,4408,14698],[2017,9429,6048,13773],[2018,10824,5995,12379],[2019,10553,7300,11841],[2020,9144,6114,10783],[2021,8936,9275,9634],[2022,9809,9840,8914],[2023,7544,9998,9351],[2024,7136,10581,9069],[2025,6717,13353,7154]],"高雄市":[[2015,13165,5971,22469],[2016,13595,6316,21757],[2017,13467,8529,20260],[2018,16216,10349,20107],[2019,15912,12169,19447],[2020,15287,12163,18929],[2021,14174,15593,18052],[2022,14099,16193,16133],[2023,12077,15863,15805],[2024,10560,17343,15491],[2025,10956,21869,12453]],"桃園市":[[2015,10507,5003,22384],[2016,8765,5100,23786],[2017,7674,5345,23356],[2018,12768,6478,22583],[2019,10532,7959,22841],[2020,10047,8562,21444],[2021,9458,9971,20210],[2022,9973,12110,18205],[2023,8636,12447,17910],[2024,7255,13688,16972],[2025,6607,18756,13230]],"宜蘭縣":[[2015,1958,870,3437],[2016,1810,1359,3525],[2017,1862,1765,3328],[2018,1737,1233,3055],[2019,1768,1406,3096],[2020,1909,1778,2854],[2021,1834,2319,2820],[2022,1879,2787,2378],[2023,1849,3028,2405],[2024,1697,3211,2443],[2025,1404,3818,1913]],"新竹縣":[[2015,2039,641,5584],[2016,2496,842,5556],[2017,2680,1036,4953],[2018,2558,1492,4449],[2019,2404,1741,4452],[2020,2606,2050,4308],[2021,2479,2690,4220],[2022,2371,3032,4101],[2023,2502,3523,3978],[2024,2504,3849,3712],[2025,1875,5518,2855]],"苗栗縣":[[2015,3948,1098,5756],[2016,4495,1442,4756],[2017,4536,2046,3844],[2018,4724,2056,3346],[2019,5104,2587,3077],[2020,4052,2776,2795],[2021,3039,2783,2652],[2022,2822,3494,2293],[2023,2863,3886,2296],[2024,3156,3760,2348],[2025,2382,4152,2332]],"彰化縣":[[2015,4439,1790,13314],[2016,5523,2596,13807],[2017,3631,2798,13070],[2018,5100,3459,12527],[2019,5522,4015,12408],[2020,6089,6034,12096],[2021,6491,7900,11388],[2022,6137,8100,10106],[2023,5510,8639,9808],[2024,4987,8608,8945],[2025,4563,9139,6747]],"南投縣":[[2015,2504,1011,3576],[2016,2343,1622,3630],[2017,2644,2081,3336],[2018,3204,2692,3232],[2019,3583,3024,3174],[2020,3480,3705,3142],[2021,3681,4318,2839],[2022,3694,5250,2431],[2023,3442,5246,2417],[2024,3489,5722,2413],[2025,2953,4104,2027]],"雲林縣":[[2015,2629,1176,4986],[2016,3609,2008,4774],[2017,4954,2322,4533],[2018,4054,2584,4100],[2019,4311,3710,4251],[2020,3948,3224,4009],[2021,4052,4315,3830],[2022,3392,5047,3340],[2023,3075,5117,3206],[2024,2559,5475,6923],[2025,2168,5456,4546]],"嘉義縣":[[2015,2039,1078,3054],[2016,3406,1550,2923],[2017,2235,1547,2803],[2018,2392,1860,2559],[2019,2818,2352,2966],[2020,2365,2189,2922],[2021,3327,2305,2665],[2022,2765,2492,2272],[2023,2215,2665,2360],[2024,2524,2769,2191],[2025,2511,3364,1695]],"屏東縣":[[2015,2628,795,5266],[2016,4156,1180,5129],[2017,3664,2074,4824],[2018,4389,2670,4599],[2019,5016,3759,4764],[2020,4032,2160,4441],[2021,4196,3290,4158],[2022,4979,3900,3749],[2023,4251,4148,4260],[2024,4050,4534,4407],[2025,3827,5958,3596]],"臺東縣":[[2015,2704,585,1605],[2016,4173,1259,1555],[2017,3183,1488,1484],[2018,3656,2040,1479],[2019,3102,1997,1494],[2020,2999,2194,1364],[2021,2689,2232,1316],[2022,2992,2137,1405],[2023,3039,2352,1468],[2024,2402,2527,1559],[2025,1712,3004,1220]],"花蓮縣":[[2015,4720,1354,2693],[2016,3520,1997,2682],[2017,2096,1430,2372],[2018,2412,1488,2411],[2019,2763,1994,2430],[2020,3281,2057,2175],[2021,3295,2292,2116],[2022,3640,2446,2033],[2023,3194,2295,1861],[2024,2696,2623,1762],[2025,3095,3651,1473]],"澎湖縣":[[2015,788,255,892],[2016,725,256,1004],[2017,587,292,1038],[2018,681,350,881],[2019,683,306,988],[2020,742,314,996],[2021,527,481,907],[2022,362,458,841],[2023,400,343,767],[2024,298,453,781],[2025,233,689,583]],"基隆市":[[2015,1622,622,2439],[2016,1765,981,2548],[2017,1632,874,2248],[2018,1581,1060,2180],[2019,1404,1773,2084],[2020,1335,2372,2007],[2021,1269,2661,1820],[2022,1390,2361,1607],[2023,1268,2560,1352],[2024,1239,3194,1337],[2025,1013,3493,1042]],"新竹市":[[2015,1472,647,4976],[2016,1622,700,4597],[2017,1296,771,4287],[2018,1262,770,4019],[2019,1580,1179,3918],[2020,1451,1328,3583],[2021,1435,1676,3451],[2022,1503,2223,3052],[2023,1358,2163,2767],[2024,1247,2208,3025],[2025,1150,3189,2410]],"嘉義市":[[2015,1136,420,2224],[2016,1067,507,2211],[2017,968,564,1924],[2018,917,586,1886],[2019,866,806,1722],[2020,941,736,1426],[2021,920,940,1373],[2022,971,1182,1202],[2023,940,1169,1211],[2024,918,1266,1118],[2025,872,1818,1145]],"金門縣":[[2015,911,244,1396],[2016,891,320,1360],[2017,832,393,1281],[2018,752,365,1254],[2019,690,449,1211],[2020,712,514,1035],[2021,567,616,1029],[2022,502,594,855],[2023,410,619,721],[2024,374,604,707],[2025,327,749,560]],"連江縣":[[2015,57,24,165],[2016,54,34,164],[2017,62,47,139],[2018,57,50,133],[2019,51,52,146],[2020,57,44,117],[2021,43,64,113],[2022,46,90,104],[2023,24,68,103],[2024,28,72,109],[2025,32,66,62]]};
+//DATA-END
+const counties2025=[
 ["花蓮縣",4.58],["基隆市",4.32],["臺東縣",3.87],["南投縣",3.48],["嘉義縣",3.47],
 ["臺南市",2.81],["苗栗縣",2.80],["宜蘭縣",2.73],["屏東縣",2.72],["臺中市",2.65],
 ["高雄市",2.64],["新竹縣",2.59],["新北市",2.48],["嘉義市",2.35],["彰化縣",2.03],
 ["金門縣",1.92],["桃園市",1.92],["新竹市",1.80],["雲林縣",1.68],["澎湖縣",1.58],
 ["連江縣",1.58],["臺北市",1.47]];
 const fmt=n=>n.toLocaleString("zh-Hant-TW");
-// table
-document.querySelector("#annualTable tbody").innerHTML=annual.map(([y,d,c,b])=>{
-const p=d+c;return `<tr><td>${y}</td><td>${fmt(d)}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td>${fmt(b)}</td><td>${(p/b).toFixed(2)}</td></tr>`}).join("");
-// county bars
-const max=counties[0][1];
-document.getElementById("countyBars").innerHTML=counties.map(([name,v])=>
+const wan=n=>(n/10000).toFixed(1)+" 萬";
+// county bars (2025 ranking, static)
+const max=counties2025[0][1];
+document.getElementById("countyBars").innerHTML=counties2025.map(([name,v])=>
 `<div class="bar-row"><span>${name}</span><div class="bar-track"><div class="bar${name==="金門縣"?" kinmen":""}" style="width:${(v/max*100).toFixed(1)}%"></div></div><span>${v.toFixed(2)}</span></div>`).join("");
-// trend chart
+// region picker
+const sel=document.getElementById("region");
+Object.keys(REGIONS).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;sel.appendChild(o);});
+function drawTrend(rows,crossYear){
 const cv=document.getElementById("trend"),ctx=cv.getContext("2d");
-const W=cv.width,H=cv.height,padL=56,padR=16,padT=18,padB=36;
-const years=annual.map(r=>r[0]);
+const W=cv.width,H=cv.height,padL=64,padR=16,padT=18,padB=36;
+ctx.clearRect(0,0,W,H);
+const years=rows.map(r=>r[0]);
 const series=[
-{color:"#c96f2e",width:3,data:annual.map(r=>r[1]+r[2])},
-{color:"#3a6ea5",width:3,data:annual.map(r=>r[3])},
-{color:"#3e8e5a",width:2,dash:[6,4],data:annual.map(r=>r[2])},
-{color:"#b23a48",width:2,dash:[6,4],data:annual.map(r=>r[1])}];
-const ymax=280000;
+{color:"#c96f2e",width:3,data:rows.map(r=>r[1]+r[2])},
+{color:"#3a6ea5",width:3,data:rows.map(r=>r[3])},
+{color:"#3e8e5a",width:2,dash:[6,4],data:rows.map(r=>r[2])},
+{color:"#b23a48",width:2,dash:[6,4],data:rows.map(r=>r[1])}];
+const rawMax=Math.max(...series.flatMap(s=>s.data));
+const step=Math.pow(10,Math.floor(Math.log10(rawMax/4)));
+const ymax=Math.ceil(rawMax/step)*step;
 const X=i=>padL+(W-padL-padR)*i/(years.length-1);
 const Y=v=>H-padB-(H-padT-padB)*v/ymax;
-ctx.font="13px sans-serif";ctx.fillStyle="#7a6a5c";ctx.strokeStyle="#eadfd2";
-for(let v=0;v<=ymax;v+=50000){ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(W-padR,Y(v));ctx.stroke();
-ctx.fillText((v/10000)+"萬",8,Y(v)+4);}
+ctx.font="13px sans-serif";ctx.fillStyle="#7a6a5c";ctx.strokeStyle="#eadfd2";ctx.lineWidth=1;
+for(let v=0;v<=ymax;v+=step){ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(W-padR,Y(v));ctx.stroke();
+ctx.fillText(fmt(v),4,Y(v)+4);}
 years.forEach((y,i)=>{if(i%2===0||i===years.length-1)ctx.fillText(y,X(i)-14,H-12);});
-// crossover marker 2018 (index 3)
-ctx.strokeStyle="#999";ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X(3),padT);ctx.lineTo(X(3),H-padB);ctx.stroke();ctx.setLineDash([]);
-ctx.fillStyle="#2b2118";ctx.fillText("交叉點 2018",X(3)+6,padT+14);
+if(crossYear){const i=years.indexOf(crossYear);
+ctx.strokeStyle="#999";ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X(i),padT);ctx.lineTo(X(i),H-padB);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#2b2118";ctx.fillText("交叉點 "+crossYear,X(i)+6,padT+14);}
 series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=s.width;ctx.setLineDash(s.dash||[]);
 ctx.beginPath();s.data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke();ctx.setLineDash([]);
 ctx.fillStyle=s.color;s.data.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Y(v),3.4,0,7);ctx.fill();});});
+}
+function render(name){
+const rows=REGIONS[name];
+const cross=rows.find(r=>r[1]+r[2]>r[3]);
+const catCross=rows.find(r=>r[2]>r[3]);
+const last=rows[rows.length-1],first=rows[0];
+const ratio=(last[1]+last[2])/last[3];
+document.getElementById("kpiCross").textContent=cross?cross[0]:"尚未";
+document.getElementById("kpiCrossLab").textContent=name+"犬貓新登記首次超過新生兒的年份";
+document.getElementById("kpiRatio").textContent=ratio.toFixed(2)+" 倍";
+document.getElementById("kpiRatioLab").textContent=`2025 年${name}毛孩新登記 ÷ 新生兒（${fmt(last[1]+last[2])} vs ${fmt(last[3])}）`;
+document.getElementById("kpiCat").textContent=catCross?catCross[0]:"尚未";
+document.getElementById("kpiCatLab").textContent=name+"光是貓的新登記就超過新生兒的年份";
+if(name==="全國"){document.getElementById("kpiRank").textContent="22 / 22";
+document.getElementById("kpiRankLab").textContent="2025 年毛孩贏新生兒的縣市數（金門 1.92 倍，第 16 名）";}
+else{const rank=counties2025.findIndex(c=>c[0]===name)+1;
+document.getElementById("kpiRank").textContent="第 "+rank+" 名";
+document.getElementById("kpiRankLab").textContent="2025 年 22 縣市毛孩／新生兒比排名";}
+document.getElementById("trendTitle").textContent=name+"歷年趨勢"+(cross?`：交叉點在 ${cross[0]} 年`:"：毛孩尚未超過新生兒");
+document.getElementById("trendNote").textContent=
+`${name}新生兒從 ${first[0]} 年 ${fmt(first[3])} 人變到 2025 年 ${fmt(last[3])} 人；`+
+`貓新登記從 ${fmt(first[2])} 隻變到 ${fmt(last[2])} 隻，狗從 ${fmt(first[1])} 隻變到 ${fmt(last[1])} 隻。`+
+`2025 年毛孩合計 ${fmt(last[1]+last[2])} 隻，是新生兒的 ${ratio.toFixed(2)} 倍。`;
+document.getElementById("tableTitle").textContent=name+"歷年資料表";
+document.querySelector("#annualTable tbody").innerHTML=rows.map(([y,d,c,b])=>{
+const p=d+c;return `<tr><td>${y}</td><td>${fmt(d)}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td>${fmt(b)}</td><td>${(p/b).toFixed(2)}</td></tr>`}).join("");
+drawTrend(rows,cross?cross[0]:null);
+}
+sel.addEventListener("change",()=>render(sel.value));
+render("全國");
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 </script>
 </body>
