@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毛孩比小孩多？台灣寵物登記與新生兒出生趨勢分析</title>
+<meta name="description" content="2015–2025 台灣犬貓新登記與新生兒出生數比較：交叉點、貓狗分工與 22 縣市毛孩／新生兒比排名。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#7c4a2d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#faf6f0;--card:#fff;--ink:#2b2118;--muted:#7a6a5c;--accent:#c96f2e;--cat:#3e8e5a;--dog:#b23a48;--baby:#3a6ea5;--line:#eadfd2}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+header{background:linear-gradient(135deg,#7c4a2d,#c96f2e);color:#fff;padding:2.6rem 1.2rem 2.2rem;text-align:center}
+header h1{margin:0 0 .4rem;font-size:clamp(1.5rem,4.5vw,2.4rem)}header p{margin:0;opacity:.92}
+main{max-width:980px;margin:0 auto;padding:1.2rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:-2.2rem 0 1.2rem}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem;box-shadow:0 4px 14px rgba(124,74,45,.08)}
+.kpi .num{font-size:1.9rem;font-weight:800;color:var(--accent)}.kpi .lab{color:var(--muted);font-size:.92rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;margin-bottom:1.2rem}
+h2{margin:.1rem 0 .7rem;font-size:1.25rem}canvas{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font-size:.92rem;color:var(--muted);margin:.4rem 0}
+.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.3rem}
+table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:.42rem .5rem;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}.bar-row{display:grid;grid-template-columns:4.2rem 1fr 3.2rem;align-items:center;gap:.6rem;margin:.28rem 0;font-size:.93rem}
+.bar-track{background:#f1e7da;border-radius:6px;height:1.05rem}.bar{height:100%;border-radius:6px;background:var(--accent)}.bar.kinmen{background:var(--dog)}
+.note{background:#fdf3e7;border-left:4px solid var(--accent);padding:.7rem 1rem;border-radius:0 10px 10px 0}
+footer{color:var(--muted);font-size:.88rem;text-align:center;padding:0 1.2rem 2.4rem}
+a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
+</style>
+</head>
+<body>
+<header>
+<h1>毛孩比小孩多？</h1>
+<p>台灣寵物登記與新生兒出生趨勢分析（2015–2025）</p>
+</header>
+<main>
+<div class="kpis">
+<div class="kpi"><div class="num">2018</div><div class="lab">犬貓新登記首次超過新生兒的年份</div></div>
+<div class="kpi"><div class="num">2.38 倍</div><div class="lab">2025 年毛孩新登記 ÷ 新生兒（25.7 萬 vs 10.8 萬）</div></div>
+<div class="kpi"><div class="num">2023</div><div class="lab">光是貓的新登記就超過新生兒的年份</div></div>
+<div class="kpi"><div class="num">22 / 22</div><div class="lab">2025 年毛孩贏新生兒的縣市數（金門 1.92 倍，第 16 名）</div></div>
+</div>
+
+<section>
+<h2>歷年趨勢：交叉點在 2018 年</h2>
+<div class="legend">
+<span><span class="dot" style="background:#c96f2e"></span>犬貓新登記合計</span>
+<span><span class="dot" style="background:#3a6ea5"></span>新生兒出生數</span>
+<span><span class="dot" style="background:#3e8e5a"></span>貓新登記</span>
+<span><span class="dot" style="background:#b23a48"></span>狗新登記</span>
+</div>
+<canvas id="trend" width="920" height="460"></canvas>
+<p>差距是兩邊一起造成的：新生兒十年從 21.4 萬降到 10.8 萬（約腰斬），貓新登記從 5.2 萬漲到 17.7 萬（3.4 倍），狗則從 11.7 萬高峰降到 8.0 萬。推高毛孩總數的是貓，不是狗。</p>
+</section>
+
+<section>
+<h2>2025 年各縣市毛孩／新生兒比排名</h2>
+<div id="countyBars"></div>
+<p>最高是花蓮（4.58）、基隆（4.32）、臺東（3.87），最低是臺北（1.47），但 22 縣市全部大於 1，連只算貓也全部贏。排名前段多是出生數掉得兇的縣市，比值高不完全是寵物養得多，而是小孩生得少。</p>
+</section>
+
+<section>
+<h2>歷年資料表</h2>
+<div class="scroll"><table id="annualTable">
+<thead><tr><th>年</th><th>狗新登記</th><th>貓新登記</th><th>合計</th><th>新生兒</th><th>毛孩／新生兒</th></tr></thead>
+<tbody></tbody></table></div>
+</section>
+
+<section>
+<h2>怎麼解讀這個數字（限制）</h2>
+<ul>
+<li>「新登記」不等於「新生寵物」：包含成年動物補登記，尤其貓。</li>
+<li>2025 年家貓納入強制登記，補登記潮會推高當年貓登記數，2025 年的跳升有一部分是制度效果，不全是養貓人口暴增。</li>
+<li>登記數是流量，不是存量：它不代表全國共有多少隻寵物，農業部家犬家貓飼養調查是另一種量測。</li>
+<li>縣市別寵物登記依飼主戶籍地統計，不一定是動物實際居住地。</li>
+</ul>
+<div class="note">所以標題的問號要保留：毛孩「新登記」確實比小孩「出生」多，但兩邊量測的不是同一件事。把這個差異講清楚，正是這份分析的價值。</div>
+</section>
+
+<section>
+<h2>資料來源</h2>
+<ul>
+<li>犬貓新登記：農業部寵物登記管理資訊網公開查詢（<a href="https://www.pet.gov.tw/Web/O302.aspx">pet.gov.tw</a>），登記數 (A)，查詢於 2026-12-22。</li>
+<li>新生兒出生數：內政部戶政司戶籍登記統計（歷年出生登記數與 2025 年縣市別）。</li>
+<li>原始資料與分析程式都在本 repo 的 <code>data/</code> 與 <code>scripts/</code>。</li>
+</ul>
+</section>
+</main>
+<footer>小專題資料儀表板 · 資料快照 2026-12-22 · 可安裝為 PWA 離線使用</footer>
+<script>
+const annual=[
+[2015,114660,51501,213598],[2016,117771,61132,208440],[2017,99601,67973,193844],
+[2018,115395,78344,181601],[2019,116515,94470,177767],[2020,112205,99650,165249],
+[2021,108289,120440,153820],[2022,106839,134964,138986],[2023,94468,137537,135571],
+[2024,86481,146419,134856],[2025,79590,177403,107812]];
+const counties=[
+["花蓮縣",4.58],["基隆市",4.32],["臺東縣",3.87],["南投縣",3.48],["嘉義縣",3.47],
+["臺南市",2.81],["苗栗縣",2.80],["宜蘭縣",2.73],["屏東縣",2.72],["臺中市",2.65],
+["高雄市",2.64],["新竹縣",2.59],["新北市",2.48],["嘉義市",2.35],["彰化縣",2.03],
+["金門縣",1.92],["桃園市",1.92],["新竹市",1.80],["雲林縣",1.68],["澎湖縣",1.58],
+["連江縣",1.58],["臺北市",1.47]];
+const fmt=n=>n.toLocaleString("zh-Hant-TW");
+// table
+document.querySelector("#annualTable tbody").innerHTML=annual.map(([y,d,c,b])=>{
+const p=d+c;return `<tr><td>${y}</td><td>${fmt(d)}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td>${fmt(b)}</td><td>${(p/b).toFixed(2)}</td></tr>`}).join("");
+// county bars
+const max=counties[0][1];
+document.getElementById("countyBars").innerHTML=counties.map(([name,v])=>
+`<div class="bar-row"><span>${name}</span><div class="bar-track"><div class="bar${name==="金門縣"?" kinmen":""}" style="width:${(v/max*100).toFixed(1)}%"></div></div><span>${v.toFixed(2)}</span></div>`).join("");
+// trend chart
+const cv=document.getElementById("trend"),ctx=cv.getContext("2d");
+const W=cv.width,H=cv.height,padL=56,padR=16,padT=18,padB=36;
+const years=annual.map(r=>r[0]);
+const series=[
+{color:"#c96f2e",width:3,data:annual.map(r=>r[1]+r[2])},
+{color:"#3a6ea5",width:3,data:annual.map(r=>r[3])},
+{color:"#3e8e5a",width:2,dash:[6,4],data:annual.map(r=>r[2])},
+{color:"#b23a48",width:2,dash:[6,4],data:annual.map(r=>r[1])}];
+const ymax=280000;
+const X=i=>padL+(W-padL-padR)*i/(years.length-1);
+const Y=v=>H-padB-(H-padT-padB)*v/ymax;
+ctx.font="13px sans-serif";ctx.fillStyle="#7a6a5c";ctx.strokeStyle="#eadfd2";
+for(let v=0;v<=ymax;v+=50000){ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(W-padR,Y(v));ctx.stroke();
+ctx.fillText((v/10000)+"萬",8,Y(v)+4);}
+years.forEach((y,i)=>{if(i%2===0||i===years.length-1)ctx.fillText(y,X(i)-14,H-12);});
+// crossover marker 2018 (index 3)
+ctx.strokeStyle="#999";ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X(3),padT);ctx.lineTo(X(3),H-padB);ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle="#2b2118";ctx.fillText("交叉點 2018",X(3)+6,padT+14);
+series.forEach(s=>{ctx.strokeStyle=s.color;ctx.lineWidth=s.width;ctx.setLineDash(s.dash||[]);
+ctx.beginPath();s.data.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle=s.color;s.data.forEach((v,i)=>{ctx.beginPath();ctx.arc(X(i),Y(v),3.4,0,7);ctx.fill();});});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
+</script>
+</body>
+</html>
