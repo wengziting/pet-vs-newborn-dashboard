@@ -29,6 +29,8 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:.42rem 
 .scroll{overflow-x:auto}.bar-row{display:grid;grid-template-columns:4.2rem 1fr 3.2rem;align-items:center;gap:.6rem;margin:.28rem 0;font-size:.93rem}
 .bar-track{background:#f1e7da;border-radius:6px;height:1.05rem}.bar{height:100%;border-radius:6px;background:var(--accent)}.bar.kinmen{background:var(--dog)}
 .note{background:#fdf3e7;border-left:4px solid var(--accent);padding:.7rem 1rem;border-radius:0 10px 10px 0}
+.quad-wrap{position:relative}
+#quadTip{position:absolute;pointer-events:none;background:#2b2118;color:#fff;padding:.45rem .65rem;border-radius:8px;font-size:.85rem;line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
 footer{color:var(--muted);font-size:.88rem;text-align:center;padding:0 1.2rem 2.4rem}
 a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 </style>
@@ -66,6 +68,19 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 </section>
 
 <section>
+<h2>四象限：真的愛養，還是單純少子化？（2025）</h2>
+<p>毛孩／新生兒比高，可能是兩種完全不同的原因：寵物登記真的踴躍，或只是小孩生得少。這張圖把兩個原因拆開：<b>X 軸是每千人新生兒出生率（粗出生率）</b>，越右小孩越多；<b>Y 軸是每千人犬貓新登記數</b>，越上登記越踴躍；<b>泡泡大小是 2025 年中人口</b>。兩條虛線是全部縣市平均（粗出生率 4.62‰、每千人登記 11.01 隻），把圖切成四格。從原點連到泡泡的斜率，就是該縣市的毛孩／新生兒比。</p>
+<div class="legend">
+<span><span class="dot" style="background:#3e8e5a"></span>真的愛養（出生率不低、登記高）</span>
+<span><span class="dot" style="background:#c96f2e"></span>少子化又愛養（出生率低、登記高）</span>
+<span><span class="dot" style="background:#3a6ea5"></span>單純少子化（出生率低、登記也不高）</span>
+<span><span class="dot" style="background:#8a7a68"></span>小孩多、毛孩少（出生率高、登記低）</span>
+</div>
+<div class="quad-wrap"><canvas id="quad" width="920" height="560"></canvas><div id="quadTip"></div></div>
+<p><b>花蓮、臺東是真的愛養</b>：每千人登記 21.5、22.5 隻，約是平均的兩倍，出生率還在平均附近甚至以上，比值高主要靠寵物那一邊。<b>基隆正好相反</b>：比值 4.32 全台第二高，但每千人登記 12.48 只略高於平均，粗出生率 2.89‰ 卻是全台最低——它的高比值幾乎全是少子化撐出來的。<b>金門落在「單純少子化」格</b>：每千人登記 7.70 低於平均，出生率 4.01‰ 也低，比值 1.92 不是因為登記踴躍，而是小孩少；臺南、新北、嘉義市、連江也在這一格。把滑鼠停在泡泡上（或點一下）可以看到每個縣市的數字。</p>
+</section>
+
+<section>
 <h2 id="tableTitle">歷年資料表</h2>
 <div class="scroll"><table id="annualTable">
 <thead><tr><th>年</th><th>狗新登記</th><th>貓新登記</th><th>合計</th><th>新生兒</th><th>毛孩／新生兒</th></tr></thead>
@@ -79,6 +94,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <li>2025 年家貓納入強制登記，補登記潮會推高當年貓登記數，2025 年的跳升有一部分是制度效果，不全是養貓人口暴增。</li>
 <li>登記數是流量，不是存量：它不代表全國共有多少隻寵物，農業部家犬家貓飼養調查是另一種量測。</li>
 <li>縣市別寵物登記依飼主戶籍地統計，不一定是動物實際居住地。</li>
+<li>四象限圖的 Y 軸「每千人新登記數」高，也可能反映補登記踴躍或地方宣導、稽查強度不同（尤其 2025 年家貓強制登記），不能直接等同飼養率；「真的愛養」是就登記行為而言。</li>
 </ul>
 <div class="note">所以標題的問號要保留：毛孩「新登記」確實比小孩「出生」多，但兩邊量測的不是同一件事。把這個差異講清楚，正是這份分析的價值。</div>
 </section>
@@ -88,6 +104,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <ul>
 <li>犬貓新登記：農業部寵物登記管理資訊網公開查詢（<a href="https://www.pet.gov.tw/Web/O302.aspx">pet.gov.tw</a>），登記數 (A)，查詢於 2026-12-22。</li>
 <li>新生兒出生數：內政部戶政司戶籍登記統計（歷年出生登記數與 2025 年縣市別）。</li>
+<li>縣市人口：內政部戶政司開放資料 API（ODRP014 村里戶數人口，people_total 依縣市加總），四象限圖以 2025 年中（6 月底）人口為分母與泡泡大小，年底人口一併存於 <code>data/county_population_2025.csv</code> 供驗算。</li>
 <li>原始資料與分析程式都在本 repo 的 <code>data/</code> 與 <code>scripts/</code>。</li>
 </ul>
 </section>
@@ -109,6 +126,80 @@ const wan=n=>(n/10000).toFixed(1)+" 萬";
 const max=counties2025[0][1];
 document.getElementById("countyBars").innerHTML=counties2025.map(([name,v])=>
 `<div class="bar-row"><span>${name}</span><div class="bar-track"><div class="bar${name==="金門縣"?" kinmen":""}" style="width:${(v/max*100).toFixed(1)}%"></div></div><span>${v.toFixed(2)}</span></div>`).join("");
+// quadrant bubble chart (2025): x=crude birth rate, y=pet registrations/1000, size=population
+//QUAD-START
+const QUAD=[["新北市",3.788,9.404,4048526,2.482],["臺北市",5.186,7.641,2453842,1.473],["臺中市",4.431,11.726,2867641,2.646],["臺南市",3.853,10.808,1856931,2.805],["高雄市",4.569,12.042,2725804,2.636],["桃園市",5.63,10.794,2349804,1.917],["宜蘭縣",4.247,11.592,450468,2.73],["新竹縣",4.783,12.387,596849,2.589],["苗栗縣",4.379,12.269,532545,2.802],["彰化縣",5.546,11.262,1216624,2.031],["南投縣",4.314,15.018,469893,3.481],["雲林縣",6.945,11.648,654539,1.677],["嘉義縣",3.56,12.34,476106,3.466],["屏東縣",4.576,12.452,785792,2.721],["臺東縣",5.831,22.54,209231,3.866],["花蓮縣",4.69,21.48,314053,4.58],["澎湖縣",5.469,8.65,106594,1.581],["基隆市",2.886,12.479,361089,4.324],["新竹市",5.287,9.519,455829,1.8],["嘉義市",4.384,10.299,261178,2.349],["金門縣",4.006,7.697,139798,1.921],["連江縣",4.557,7.203,13605,1.581]];
+const QUAD_AVG=[4.618, 11.008];
+//QUAD-END
+(function drawQuad(){
+const cv=document.getElementById("quad"),ctx=cv.getContext("2d"),tip=document.getElementById("quadTip");
+const W=cv.width,H=cv.height,padL=70,padR=30,padT=34,padB=58;
+const xMin=2.4,xMax=7.4,yMin=5,yMax=24.5;
+const X=v=>padL+(v-xMin)/(xMax-xMin)*(W-padL-padR);
+const Y=v=>padT+(yMax-v)/(yMax-yMin)*(H-padT-padB);
+const maxPop=Math.max(...QUAD.map(d=>d[3]));
+const R=pop=>Math.max(3.5,30*Math.sqrt(pop/maxPop));
+const color=(x,y)=>y>=QUAD_AVG[1]?(x>=QUAD_AVG[0]?"#3e8e5a":"#c96f2e"):(x<QUAD_AVG[0]?"#3a6ea5":"#8a7a68");
+// grid + ticks
+ctx.font="13px sans-serif";ctx.fillStyle="#7a6a5c";ctx.strokeStyle="#eadfd2";ctx.lineWidth=1;
+for(let v=3;v<=7;v++){ctx.beginPath();ctx.moveTo(X(v),padT);ctx.lineTo(X(v),H-padB);ctx.stroke();
+ctx.textAlign="center";ctx.fillText(v,X(v),H-padB+20);}
+for(let v=8;v<=24;v+=4){ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(W-padR,Y(v));ctx.stroke();
+ctx.textAlign="right";ctx.fillText(v,padL-8,Y(v)+4);}
+// quadrant average lines
+ctx.strokeStyle="#b09a82";ctx.setLineDash([6,5]);ctx.lineWidth=1.4;
+ctx.beginPath();ctx.moveTo(X(QUAD_AVG[0]),padT);ctx.lineTo(X(QUAD_AVG[0]),H-padB);ctx.stroke();
+ctx.beginPath();ctx.moveTo(padL,Y(QUAD_AVG[1]));ctx.lineTo(W-padR,Y(QUAD_AVG[1]));ctx.stroke();
+ctx.setLineDash([]);ctx.fillStyle="#7a6a5c";ctx.textAlign="left";
+ctx.fillText("平均 "+QUAD_AVG[0].toFixed(2)+"‰",X(QUAD_AVG[0])+6,H-padB-8);
+ctx.fillText("平均 "+QUAD_AVG[1].toFixed(2)+" 隻",padL+6,Y(QUAD_AVG[1])-8);
+// quadrant corner labels
+ctx.font="bold 15px sans-serif";ctx.fillStyle="#c9b8a3";
+ctx.textAlign="left";ctx.fillText("少子化又愛養",padL+10,padT+20);
+ctx.fillText("單純少子化",padL+10,H-padB-14);
+ctx.textAlign="right";ctx.fillText("真的愛養",W-padR-10,padT+20);
+ctx.fillText("小孩多、毛孩少",W-padR-10,H-padB-14);
+// axis titles
+ctx.font="14px sans-serif";ctx.fillStyle="#2b2118";ctx.textAlign="center";
+ctx.fillText("每千人新生兒出生率（粗出生率，‰）→",(padL+W-padR)/2,H-12);
+ctx.save();ctx.translate(18,(padT+H-padB)/2);ctx.rotate(-Math.PI/2);
+ctx.fillText("每千人犬貓新登記數（隻）→",0,0);ctx.restore();
+// bubbles, large first so small ones stay visible
+const pts=QUAD.map(([name,x,y,pop,ratio])=>({name,x,y,pop,ratio,cx:X(x),cy:Y(y),r:R(pop)}))
+.sort((a,b)=>b.r-a.r);
+pts.forEach(p=>{ctx.beginPath();ctx.arc(p.cx,p.cy,p.r,0,7);
+ctx.fillStyle=color(p.x,p.y)+"b3";ctx.fill();
+ctx.strokeStyle=p.name==="金門縣"?"#b23a48":"#fff";
+ctx.lineWidth=p.name==="金門縣"?2.6:1.2;ctx.stroke();});
+// labels: big bubbles labelled inside, others offset to avoid the centre cluster
+const off={"宜蘭縣":[-8,4,"right"],"苗栗縣":[-6,-10,"right"],"嘉義市":[-8,14,"right"],
+"屏東縣":[10,-12,"left"],"新竹縣":[14,16,"left"],"南投縣":[10,4,"left"],
+"基隆市":[10,4,"left"],"嘉義縣":[0,-12,"center"],"彰化縣":[0,-20,"center"],
+"雲林縣":[-14,-10,"right"],"花蓮縣":[12,4,"left"],"臺東縣":[12,4,"left"],
+"金門縣":[10,4,"left"],"連江縣":[8,4,"left"],"澎湖縣":[9,4,"left"],"新竹市":[11,4,"left"]};
+ctx.font="13px sans-serif";
+pts.forEach(p=>{
+if(p.r>=20){ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+ctx.fillText(p.name,p.cx,p.cy+4.5);ctx.font="13px sans-serif";return;}
+const o=off[p.name]||[p.r+4,4,"left"];
+ctx.textAlign=o[2];ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.85)";
+ctx.strokeText(p.name,p.cx+o[0],p.cy+o[1]);
+ctx.fillStyle=p.name==="金門縣"?"#b23a48":"#2b2118";
+if(p.name==="金門縣")ctx.font="bold 13px sans-serif";
+ctx.fillText(p.name,p.cx+o[0],p.cy+o[1]);ctx.font="13px sans-serif";});
+// tooltip
+function showTip(e){const rect=cv.getBoundingClientRect();
+const mx=(e.clientX-rect.left)*W/rect.width,my=(e.clientY-rect.top)*H/rect.height;
+const p=pts.filter(q=>Math.hypot(q.cx-mx,q.cy-my)<=q.r+4)
+.sort((a,b)=>Math.hypot(a.cx-mx,a.cy-my)-Math.hypot(b.cx-mx,b.cy-my))[0];
+if(!p){tip.style.opacity=0;return;}
+tip.innerHTML=`<b>${p.name}</b>（人口 ${fmt(p.pop)}）<br>粗出生率 ${p.x.toFixed(2)}‰<br>每千人新登記 ${p.y.toFixed(2)} 隻<br>毛孩／新生兒 ${p.ratio.toFixed(2)} 倍`;
+tip.style.left=Math.min(rect.width-190,(p.cx/W)*rect.width+14)+"px";
+tip.style.top=Math.max(0,(p.cy/H)*rect.height-10)+"px";tip.style.opacity=1;}
+cv.addEventListener("mousemove",showTip);
+cv.addEventListener("click",showTip);
+cv.addEventListener("mouseleave",()=>tip.style.opacity=0);
+})();
 // region picker
 const sel=document.getElementById("region");
 Object.keys(REGIONS).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=(name==="全國"?"全部縣市":name);sel.appendChild(o);});
