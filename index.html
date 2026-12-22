@@ -179,8 +179,9 @@ const off={"宜蘭縣":[-8,4,"right"],"苗栗縣":[-6,-10,"right"],"嘉義市":[
 "金門縣":[10,4,"left"],"連江縣":[8,4,"left"],"澎湖縣":[9,4,"left"],"新竹市":[11,4,"left"]};
 ctx.font="13px sans-serif";
 pts.forEach(p=>{
-if(p.r>=20){ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
-ctx.fillText(p.name,p.cx,p.cy+4.5);ctx.font="13px sans-serif";return;}
+if(p.r>=20){const io={"臺中市":[-4,12],"高雄市":[13,-10]}[p.name]||[0,4.5];
+ctx.fillStyle="#fff";ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+ctx.fillText(p.name,p.cx+io[0],p.cy+io[1]);ctx.font="13px sans-serif";return;}
 const o=off[p.name]||[p.r+4,4,"left"];
 ctx.textAlign=o[2];ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.85)";
 ctx.strokeText(p.name,p.cx+o[0],p.cy+o[1]);
