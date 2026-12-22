@@ -111,7 +111,7 @@ document.getElementById("countyBars").innerHTML=counties2025.map(([name,v])=>
 `<div class="bar-row"><span>${name}</span><div class="bar-track"><div class="bar${name==="金門縣"?" kinmen":""}" style="width:${(v/max*100).toFixed(1)}%"></div></div><span>${v.toFixed(2)}</span></div>`).join("");
 // region picker
 const sel=document.getElementById("region");
-Object.keys(REGIONS).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;sel.appendChild(o);});
+Object.keys(REGIONS).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=(name==="全國"?"全部縣市":name);sel.appendChild(o);});
 function drawTrend(rows,crossYear){
 const cv=document.getElementById("trend"),ctx=cv.getContext("2d");
 const W=cv.width,H=cv.height,padL=64,padR=16,padT=18,padB=36;
@@ -145,22 +145,22 @@ const catCross=rows.find(r=>r[2]>r[3]);
 const last=rows[rows.length-1],first=rows[0];
 const ratio=(last[1]+last[2])/last[3];
 document.getElementById("kpiCross").textContent=cross?cross[0]:"尚未";
-document.getElementById("kpiCrossLab").textContent=name+"犬貓新登記首次超過新生兒的年份";
+document.getElementById("kpiCrossLab").textContent=(name==="全國"?"全部縣市":name)+"犬貓新登記首次超過新生兒的年份";
 document.getElementById("kpiRatio").textContent=ratio.toFixed(2)+" 倍";
-document.getElementById("kpiRatioLab").textContent=`2025 年${name}毛孩新登記 ÷ 新生兒（${fmt(last[1]+last[2])} vs ${fmt(last[3])}）`;
+document.getElementById("kpiRatioLab").textContent=`2025 年${name==="全國"?"全部縣市":name}毛孩新登記 ÷ 新生兒（${fmt(last[1]+last[2])} vs ${fmt(last[3])}）`;
 document.getElementById("kpiCat").textContent=catCross?catCross[0]:"尚未";
-document.getElementById("kpiCatLab").textContent=name+"光是貓的新登記就超過新生兒的年份";
+document.getElementById("kpiCatLab").textContent=(name==="全國"?"全部縣市":name)+"光是貓的新登記就超過新生兒的年份";
 if(name==="全國"){document.getElementById("kpiRank").textContent="22 / 22";
 document.getElementById("kpiRankLab").textContent="2025 年毛孩贏新生兒的縣市數（金門 1.92 倍，第 16 名）";}
 else{const rank=counties2025.findIndex(c=>c[0]===name)+1;
 document.getElementById("kpiRank").textContent="第 "+rank+" 名";
 document.getElementById("kpiRankLab").textContent="2025 年 22 縣市毛孩／新生兒比排名";}
-document.getElementById("trendTitle").textContent=name+"歷年趨勢"+(cross?`：交叉點在 ${cross[0]} 年`:"：毛孩尚未超過新生兒");
+document.getElementById("trendTitle").textContent=(name==="全國"?"全部縣市":name)+"歷年趨勢"+(cross?`：交叉點在 ${cross[0]} 年`:"：毛孩尚未超過新生兒");
 document.getElementById("trendNote").textContent=
-`${name}新生兒從 ${first[0]} 年 ${fmt(first[3])} 人變到 2025 年 ${fmt(last[3])} 人；`+
+`${name==="全國"?"全部縣市":name}新生兒從 ${first[0]} 年 ${fmt(first[3])} 人變到 2025 年 ${fmt(last[3])} 人；`+
 `貓新登記從 ${fmt(first[2])} 隻變到 ${fmt(last[2])} 隻，狗從 ${fmt(first[1])} 隻變到 ${fmt(last[1])} 隻。`+
 `2025 年毛孩合計 ${fmt(last[1]+last[2])} 隻，是新生兒的 ${ratio.toFixed(2)} 倍。`;
-document.getElementById("tableTitle").textContent=name+"歷年資料表";
+document.getElementById("tableTitle").textContent=(name==="全國"?"全部縣市":name)+"歷年資料表";
 document.querySelector("#annualTable tbody").innerHTML=rows.map(([y,d,c,b])=>{
 const p=d+c;return `<tr><td>${y}</td><td>${fmt(d)}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td>${fmt(b)}</td><td>${(p/b).toFixed(2)}</td></tr>`}).join("");
 drawTrend(rows,cross?cross[0]:null);
