@@ -56,6 +56,18 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:.42rem 
 .pp-track{background:#f1e7da;border-radius:6px;height:1.05rem;position:relative}
 .pp-bar{height:100%;border-radius:6px;background:#3e8e5a}
 .pp-bar.kinmen{background:var(--dog)}
+.decomp-row{display:grid;grid-template-columns:4.2rem 1fr 11.5rem;align-items:center;gap:.6rem;margin:.32rem 0;font-size:.92rem}
+.decomp-track{position:relative;height:1.5rem;background:#f7efe3;border-radius:6px}
+.decomp-track::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#cbb9a3}
+.decomp-bir{position:absolute;top:.18rem;height:.5rem;background:#3a6ea5;border-radius:3px}
+.decomp-reg{position:absolute;bottom:.18rem;height:.5rem;background:#c96f2e;border-radius:3px}
+.decomp-row.kinmen-row>span:first-child{color:var(--dog);font-weight:700}
+.sens-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;margin:.8rem 0}
+.sens-card{background:#fdf3e7;border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
+.sens-card .big{font-size:1.45rem;font-weight:800;color:var(--accent)}
+.stock-row{display:grid;grid-template-columns:9.5rem 1fr 7rem;align-items:center;gap:.6rem;margin:.4rem 0;font-size:.95rem}
+.stock-track{background:#f1e7da;border-radius:6px;height:1.3rem}
+.stock-bar{height:100%;border-radius:6px}
 .quad-wrap{position:relative}
 #quadTip,#slopeTip{position:absolute;pointer-events:none;background:#2b2118;color:#fff;padding:.45rem .65rem;border-radius:8px;font-size:.85rem;line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
 .cross-row{display:grid;grid-template-columns:6.2rem 1fr;gap:.6rem;align-items:start;margin:.45rem 0}
@@ -137,10 +149,14 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <p>斜率圖把每個縣市 2015 年和 2025 年的<span class="modeName">毛孩</span>／新生兒比連起來，線越陡、十年間變得越劇烈；水平虛線是比值 1，也就是「毛孩開始贏小孩」的交叉線。線的顏色是交叉的早晚：<span style="color:#3e8e5a"><b>綠色最早（2015 年已交叉）</b></span>、<span style="color:#c96f2e"><b>橘色 2016–2017 年</b></span>、<span style="color:#3a6ea5"><b>藍色較晚（2020 年以後）</b></span>，灰色是尚未交叉，黑虛線是全部縣市合計，選到的縣市是紅線。切換上面的計算範圍（合計／只看貓／只看狗），這張圖和交叉時間軸會一起重算。線太多看不清楚時，用圖上面的查詢框打縣市名，其他線會變淡、只留你要的那條，名字也會標出來；滑鼠停在線上可以看到數字。</p>
 <div class="quad-search"><label for="slopeSearch">查詢縣市</label><input id="slopeSearch" list="slopeCounties" placeholder="輸入縣市名，例如：臺東" autocomplete="off"><datalist id="slopeCounties"></datalist><button id="slopeClear" type="button">清除</button><span id="slopeInfo">打字或從清單選，該縣市的線會被標紅、其他變淡，總覽的 KPI 與折線也會切過去。</span></div>
 <div class="quad-wrap"><canvas id="slope" width="920" height="940"></canvas><div id="slopeTip"></div></div>
-<p><b>衝最快的是新竹縣</b>：比值從 0.48 漲到 2.59，十年變成 5.40 倍；基隆 4.70 倍、彰化 4.34 倍、新竹市 4.23 倍、屏東 4.19 倍緊跟在後。漲幅最小的是澎湖（1.35 倍）和臺東（1.89 倍）——但它們 2015 年就已經贏了，是起點太高、不是變慢。金門從 0.83 漲到 1.92（2.32 倍），比全部縣市合計的 3.06 倍（0.78 → 2.38）溫和。</p>
+<p id="decadeNote"></p>
+<h3 style="margin:1rem 0 .3rem">分子 vs 分母：比值變大是哪一邊拉動的？（2015 → 2025）</h3>
+<p>比值＝登記數（分子）÷ 新生兒（分母），兩邊都會動。下圖<span style="color:#3a6ea5"><b>藍條是新生兒變化 %</b></span>（往左是變少）、<span style="color:#c96f2e"><b>橘條是<span class="modeName">毛孩</span>登記數變化 %</b></span>（往右是變多），依比值成長倍數排序；右邊的貢獻占比用對數拆解：比值成長的 log 增量裡，登記增加占多少、新生兒減少占多少（登記還變少的縣市，少子化貢獻會超過 100%）。</p>
+<div id="decompBars"></div>
+<p id="decompNote"></p>
 <h3 id="timelineTitle" style="margin:1rem 0 .3rem">交叉點時間軸：每個縣市哪一年毛孩開始贏小孩</h3>
 <div id="crossTimeline"></div>
-<p>故事在這裡：<b>2015 年就有 5 個縣市已經交叉</b>（花蓮、臺東、澎湖、臺南、嘉義縣），2016–2017 年再增加 8 個，<b>2017 年底已有 13 個縣市過半</b>——但全部縣市合計要到 2018 年才交叉，因為人口多的大都會最晚：新北、彰化、嘉義市、金門、新竹縣 2020 年，臺北 2021 年，桃園、新竹市、連江 2022 年最後一批。換句話說，「毛孩比小孩多」先在東部和中南部縣市發生，最後才輪到都會區。只算貓的話最早是臺東（2017 年），最晚的 7 個縣市到 2025 年才靠貓單獨贏過新生兒。</p>
+<p id="decadeStory"></p>
 </section>
 </div>
 <div class="page" id="page-catdog">
@@ -157,6 +173,10 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <h3 style="margin:1rem 0 .3rem">十年「貓化」幅度：貓佔比上升幾個百分點（2015 → 2025）</h3>
 <div id="catShiftBars"></div>
 <p>貓化最劇烈的是新竹縣（+50.7 個百分點，23.9% → 74.6%）、澎湖（+50.3）、基隆（+49.8）、臺南（+48.6）、金門（+48.5，21.1% → 69.6%）；最慢的是嘉義縣（+22.7）、南投（+29.4）、花蓮（+31.8）。注意 2025 年家貓強制登記的補登記潮會推高貓佔比，這個幅度有一部分是制度效果，不全是飼養偏好改變。</p>
+<h3 style="margin:1.2rem 0 .3rem">敏感度對照：把 2025 年貓登記換成 2024 年的數字</h3>
+<p>2025 年是家貓強制登記第一年，補登記潮可能灌水。假設 2025 年貓新登記跟 2024 年一樣多（狗和新生兒用 2025 年實際值），結論還成立嗎？</p>
+<div id="sensCards"></div>
+<p id="sensNote"></p>
 </section>
 </div>
 <div class="page" id="page-table">
@@ -168,6 +188,16 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 </section>
 </div>
 <div class="page" id="page-notes">
+<section>
+<h2>收尾：存量對存量，毛孩真的比小孩多嗎？</h2>
+<p>前面比的都是「流量」：一年新登記的毛孩 vs 一年出生的小孩。換成「存量」對存量——全國現有家犬家貓推估總數 vs 0–14 歲幼年人口——答案還是毛孩比較多，但差距沒有流量比看起來那麼誇張：</p>
+<div class="stock-row"><span>家貓推估（2025）</span><div class="stock-track"><div class="stock-bar" style="width:54.4%;background:#3e8e5a"></div></div><span>174.2 萬隻</span></div>
+<div class="stock-row"><span>家犬推估（2025）</span><div class="stock-track"><div class="stock-bar" style="width:45.6%;background:#b23a48"></div></div><span>146.3 萬隻</span></div>
+<div class="stock-row"><span><b>犬貓合計存量</b></span><div class="stock-track"><div class="stock-bar" style="width:100%;background:#c96f2e"></div></div><span><b>320.5 萬隻</b></span></div>
+<div class="stock-row"><span>0–14 歲幼年人口</span><div class="stock-track"><div class="stock-bar" style="width:83.7%;background:#3a6ea5"></div></div><span>268.2 萬人</span></div>
+<p>存量比約 <b>1.19 倍</b>（320.5 萬 ÷ 268.2 萬）。家貓存量在 2025 年首度超過家犬（174.2 萬 vs 146.3 萬，2023 年還是狗比較多），跟流量那邊「貓化」的故事一致。但要注意：犬貓存量是農業部電話訪問的<b>推估值</b>（2025 年調查，家貓登記率約 66.5%），抽樣與推估方式歷年有調整；幼年人口是戶籍登記的實際數。兩邊量測方式不同，這個 1.19 倍只能當量級參考，不能當精確值。</p>
+</section>
+
 <section>
 <h2>怎麼解讀這個數字（限制）</h2>
 <ul>
@@ -186,6 +216,8 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <li>犬貓新登記：農業部寵物登記管理資訊網公開查詢（<a href="https://www.pet.gov.tw/Web/O302.aspx">pet.gov.tw</a>），登記數 (A)，查詢於 2026-12-22。</li>
 <li>新生兒出生數：內政部戶政司戶籍登記統計（歷年出生登記數與 2025 年縣市別）。</li>
 <li>縣市人口：內政部戶政司開放資料 API（ODRP014 村里戶數人口，people_total 依縣市加總），四象限圖以 2025 年中（6 月底）人口為分母與泡泡大小，年底人口一併存於 <code>data/county_population_2025.csv</code> 供驗算。</li>
+<li>犬貓飼養存量：農業部 2025 年全國家犬、家貓飼養數量調查推估（家犬 1,462,528 隻、家貓 1,742,033 隻，2026-04-20 公布；<a href="https://www.rti.org.tw/news?uid=3&pid=203879">中央廣播電臺報導</a>）。</li>
+<li>0–14 歲幼年人口：內政部戶政司戶口統計，2025 年 12 月底 2,681,890 人（<a href="https://www.ris.gov.tw/info-liferay/app/channel/newsEnglishDetail/26245250">戶政司統計通報</a>）。</li>
 <li>原始資料與分析程式都在本 repo 的 <code>data/</code> 與 <code>scripts/</code>。</li>
 </ul>
 </section>
@@ -541,6 +573,83 @@ counties=Object.keys(REGIONS).filter(n=>n!=="全國").map(stats);
 agg=stats("全國");agg.name="全部縣市";
 draw();drawTimeline();
 if(sSearch.value.trim())applySlopeSearch();});
+})();
+
+// numerator vs denominator decomposition + dynamic decade text (mode-aware)
+function decompOf(name){
+const rows=REGIONS[name],a=rows[0],z=rows[rows.length-1];
+const reg=modeCount(z)/modeCount(a),bir=z[3]/a[3];
+const lr=Math.log(reg),lb=-Math.log(bir),tot=lr+lb;
+return {name,regPct:(reg-1)*100,birPct:(bir-1)*100,growth:reg/bir,
+regShare:tot?lr/tot*100:0,birShare:tot?lb/tot*100:0};}
+function drawDecomp(){
+const list=Object.keys(REGIONS).filter(n=>n!=="全國").map(decompOf)
+.sort((a,b)=>b.growth-a.growth);
+const scale=Math.max(...list.flatMap(d=>[Math.abs(d.regPct),Math.abs(d.birPct)]),1);
+const half=v=>Math.min(50,Math.abs(v)/scale*50);
+document.getElementById("decompBars").innerHTML=list.map(d=>
+`<div class="decomp-row${d.name==="金門縣"?" kinmen-row":""}"><span>${d.name}</span><div class="decomp-track"><div class="decomp-bir" style="left:${50-half(d.birPct)}%;width:${half(d.birPct)}%"></div><div class="decomp-reg" style="left:${d.regPct>=0?50:50-half(d.regPct)}%;width:${half(d.regPct)}%"></div></div><span>登記 ${d.regPct>=0?"+":""}${d.regPct.toFixed(0)}%・新生兒 ${d.birPct.toFixed(0)}%<br>貢獻 登記 ${d.regShare.toFixed(0)}%／少子化 ${d.birShare.toFixed(0)}%</span></div>`).join("");
+const aggD=decompOf("全國");
+const byName=n=>list.find(d=>d.name===n);
+const top=list[0],kin=byName("金門縣");
+document.getElementById("decompNote").innerHTML=
+`全部縣市合計（${MODE_NAME[PET_MODE]}）：登記 ${aggD.regPct>=0?"+":""}${aggD.regPct.toFixed(0)}%、新生兒 ${aggD.birPct.toFixed(0)}%，比值變成 ${aggD.growth.toFixed(2)} 倍，其中登記增加貢獻 ${aggD.regShare.toFixed(0)}%、少子化貢獻 ${aggD.birShare.toFixed(0)}%。`+
+`衝最快的${top.name}（${top.growth.toFixed(2)} 倍）是登記 ${top.regPct>=0?"+":""}${top.regPct.toFixed(0)}% 加上新生兒 ${top.birPct.toFixed(0)}% 一起拉的（貢獻 ${top.regShare.toFixed(0)}%／${top.birShare.toFixed(0)}%）。`+
+`金門登記 ${kin.regPct>=0?"+":""}${kin.regPct.toFixed(0)}%、新生兒 ${kin.birPct.toFixed(0)}%，比值 ${kin.growth.toFixed(2)} 倍幾乎全是少子化那一邊（貢獻 登記 ${kin.regShare.toFixed(0)}%／少子化 ${kin.birShare.toFixed(0)}%）。`;
+}
+function updateDecadeText(){
+const mkStats=name=>{const rows=REGIONS[name];
+const ratio=y=>{const r=rows.find(r=>r[0]===y);return modeCount(r)/r[3];};
+const cr=rows.find(r=>modeCount(r)>r[3]);
+return {name,r15:ratio(2015),r25:ratio(2025),cross:cr?cr[0]:null};};
+const counties=Object.keys(REGIONS).filter(n=>n!=="全國").map(mkStats);
+const agg=mkStats("全國");
+const sorted=[...counties].sort((a,b)=>(b.r25/b.r15)-(a.r25/a.r15));
+const g=s=>(s.r25/s.r15).toFixed(2);
+const kin=counties.find(s=>s.name==="金門縣");
+const slowest=sorted[sorted.length-1];
+document.getElementById("decadeNote").innerHTML=
+`<b>衝最快的是${sorted[0].name}</b>（${MODE_NAME[PET_MODE]}）：比值從 ${sorted[0].r15.toFixed(2)} 漲到 ${sorted[0].r25.toFixed(2)}，十年變成 ${g(sorted[0])} 倍；${sorted[1].name} ${g(sorted[1])} 倍、${sorted[2].name} ${g(sorted[2])} 倍、${sorted[3].name} ${g(sorted[3])} 倍緊跟在後。`+
+`漲幅最小的是${slowest.name}（${g(slowest)} 倍）。金門從 ${kin.r15.toFixed(2)} 漲到 ${kin.r25.toFixed(2)}（${g(kin)} 倍），全部縣市合計是 ${agg.r15.toFixed(2)} → ${agg.r25.toFixed(2)}（${g(agg)} 倍）。`+
+`以下數字會隨上面的計算範圍切換一起重算。`;
+const crossed=counties.filter(s=>s.cross!==null);
+const early=crossed.filter(s=>s.cross<=2015).length;
+const mid=crossed.filter(s=>s.cross>=2016&&s.cross<=2017).length;
+const none=counties.length-crossed.length;
+document.getElementById("decadeStory").innerHTML=
+`故事在這裡（${MODE_NAME[PET_MODE]}）：<b>2015 年就有 ${early} 個縣市已經交叉</b>，2016–2017 年再增加 ${mid} 個，`+
+(agg.cross?`全部縣市合計 ${agg.cross<=2015?"2015 年以前":agg.cross+" 年"}交叉。`:`全部縣市合計尚未交叉。`)+
+(none?`到 2025 年還有 ${none} 個縣市尚未交叉（時間軸最後一組）。`:`到 2025 年 22 縣市全部交叉。`)+
+(PET_MODE==="total"?"只算貓的話最早是臺東（2017 年），最晚的 7 個縣市到 2025 年才靠貓單獨贏過新生兒。切到「只看狗」可以看到完全不同的世界。":"");
+}
+drawDecomp();updateDecadeText();
+modeRedraws.push(()=>{drawDecomp();updateDecadeText();});
+
+// sensitivity: 2025 cat registrations replaced by 2024 values
+(function drawSensitivity(){
+const names=Object.keys(REGIONS).filter(n=>n!=="全國");
+const sum=f=>names.reduce((t,n)=>t+f(REGIONS[n]),0);
+const dog25=sum(r=>r[r.length-1][1]),cat25=sum(r=>r[r.length-1][2]),
+cat24=sum(r=>r[r.length-2][2]),bir25=sum(r=>r[r.length-1][3]);
+const dog15=sum(r=>r[0][1]),cat15=sum(r=>r[0][2]);
+const share15=cat15/(dog15+cat15)*100;
+const actual={ratio:(dog25+cat25)/bir25,share:cat25/(dog25+cat25)*100};
+const alt={ratio:(dog25+cat24)/bir25,share:cat24/(dog25+cat24)*100};
+const aboveTotal=names.filter(n=>{const r=REGIONS[n];
+return r[r.length-1][1]+r[r.length-2][2]>r[r.length-1][3];}).length;
+const aboveCat=names.filter(n=>{const r=REGIONS[n];
+return r[r.length-2][2]>r[r.length-1][3];});
+const kinR=REGIONS["金門縣"],kinZ=kinR[kinR.length-1],kin24=kinR[kinR.length-2][2];
+document.getElementById("sensCards").innerHTML=
+`<div class="sens-grid">
+<div class="sens-card"><div>2025 實際毛孩／新生兒</div><div class="big">${actual.ratio.toFixed(2)} 倍</div><div>貓佔比 ${actual.share.toFixed(1)}%，貓化幅度 +${(actual.share-share15).toFixed(1)} pp</div></div>
+<div class="sens-card"><div>換成 2024 年貓登記數</div><div class="big">${alt.ratio.toFixed(2)} 倍</div><div>貓佔比 ${alt.share.toFixed(1)}%，貓化幅度 +${(alt.share-share15).toFixed(1)} pp</div></div>
+<div class="sens-card"><div>替代後仍贏的縣市</div><div class="big">${aboveTotal} / 22</div><div>只算貓（2024 數字）也有 ${aboveCat.length} / 22 個縣市贏新生兒</div></div>
+<div class="sens-card"><div>金門替代後</div><div class="big">${((kinZ[1]+kin24)/kinZ[3]).toFixed(2)} 倍</div><div>實際 ${((kinZ[1]+kinZ[2])/kinZ[3]).toFixed(2)} 倍，貓佔比 ${kinZ[2]/(kinZ[1]+kinZ[2])*100>=0?(kinZ[2]/(kinZ[1]+kinZ[2])*100).toFixed(1):""}% → ${(kin24/(kinZ[1]+kin24)*100).toFixed(1)}%</div></div>
+</div>`;
+document.getElementById("sensNote").innerHTML=
+`也就是說，就算把 2025 年的補登記潮整個拿掉、貓登記停在 2024 年水準，毛孩／新生兒還是 ${alt.ratio.toFixed(2)} 倍、22 縣市合計全部大於 1，貓化幅度也還有 +${(alt.share-share15).toFixed(1)} 個百分點。制度效果影響的是「贏多少」，不是「有沒有贏」。`+
+(aboveCat.length<22?`只算貓時替代後有 ${22-aboveCat.length} 個縣市會掉到 1 以下（${names.filter(n=>!aboveCat.includes(n)).join("、")}），這部分結論對補登記比較敏感，報告裡要分開講。`:"");
 })();
 // region picker
 const sel=document.getElementById("region");

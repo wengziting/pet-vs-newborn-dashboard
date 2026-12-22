@@ -1,6 +1,6 @@
 /* 毛孩比小孩多儀表板 — service worker
    改版時把 CACHE_VERSION 往上加，舊快取會自動清掉。 */
-const CACHE_VERSION = "v14";
+const CACHE_VERSION = "v15";
 const CACHE_NAME = `pet-vs-newborn-dashboard-${CACHE_VERSION}`;
 const APP_SHELL = [
   "./",
