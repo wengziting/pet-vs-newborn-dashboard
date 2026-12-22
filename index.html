@@ -285,7 +285,7 @@ cv.addEventListener("mouseleave",()=>tip.style.opacity=0);
 // decade slope chart (2015 vs 2025 ratio) + crossover timeline
 (function drawSlope(){
 const cv=document.getElementById("slope"),ctx=cv.getContext("2d"),tip=document.getElementById("slopeTip");
-const W=cv.width,H=cv.height,xL=190,xR=730,padT=44,padB=54,yMax=5;
+const W=cv.width,H=cv.height,xL=252,xR=700,padT=44,padB=54,yMax=5;
 const Y=v=>H-padB-v/yMax*(H-padT-padB);
 function stats(name){const rows=REGIONS[name];
 const ratio=y=>{const r=rows.find(r=>r[0]===y);return (r[1]+r[2])/r[3];};
@@ -296,9 +296,10 @@ cross:crossRow?crossRow[0]:null,catCross:catRow?catRow[0]:null};}
 const counties=Object.keys(REGIONS).filter(n=>n!=="全國").map(stats);
 const agg=stats("全國");agg.name="全部縣市";
 const era=c=>c<=2015?"#3e8e5a":c<=2017?"#c96f2e":"#3a6ea5";
-const labelled=new Set(["花蓮縣","基隆市","臺東縣","新竹縣","澎湖縣","金門縣","臺北市","全部縣市"]);
-const labelOffL={"澎湖縣":-4,"基隆市":-6,"金門縣":3,"全部縣市":15,"新竹縣":3,"臺北市":23};
-const labelOffR={"澎湖縣":-13,"臺北市":14};
+const labelled=new Set(["花蓮縣","基隆市","臺東縣","南投縣","嘉義縣","新竹縣","澎湖縣","金門縣","臺北市","全部縣市"]);
+const labelOffL={"澎湖縣":-4,"嘉義縣":-8,"南投縣":4,"基隆市":4,"金門縣":8,"全部縣市":10,"新竹縣":3,"臺北市":18};
+const labelColL={"嘉義縣":1,"基隆市":1,"全部縣市":1,"臺北市":1}; // second column, staggered
+const labelOffR={"南投縣":-9,"嘉義縣":11,"澎湖縣":-13,"臺北市":14};
 let selected="全部縣市";
 let dimSet=null; // search matches; null = show all
 function draw(){
@@ -308,7 +309,7 @@ ctx.font="13px sans-serif";ctx.lineWidth=1;
 for(let v=0;v<=5;v++){ctx.strokeStyle=v===1?"#b23a48":"#eadfd2";
 ctx.setLineDash(v===1?[6,5]:[]);ctx.beginPath();
 ctx.moveTo(xL-30,Y(v));ctx.lineTo(xR+30,Y(v));ctx.stroke();ctx.setLineDash([]);
-ctx.fillStyle=v===1?"#b23a48":"#7a6a5c";ctx.textAlign="right";ctx.fillText(v,xL-38,Y(v)+4);}
+ctx.fillStyle=v===1?"#b23a48":"#7a6a5c";ctx.textAlign="right";ctx.fillText(v,34,Y(v)+4);}
 ctx.fillStyle="#b23a48";ctx.textAlign="left";ctx.fillText("交叉線（比值 = 1）",xR+38,Y(1)+4);
 // year titles
 ctx.font="bold 16px sans-serif";ctx.fillStyle="#2b2118";ctx.textAlign="center";
@@ -337,8 +338,9 @@ ctx.fillStyle=s.name===selected?"#b23a48":"#2b2118";
 ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.85)";
 ctx.textAlign="right";
 const ly=Y(s.r15)+(labelOffL[s.name]||4);
-ctx.strokeText(`${s.name} ${s.r15.toFixed(2)}`,xL-12,ly);
-ctx.fillText(`${s.name} ${s.r15.toFixed(2)}`,xL-12,ly);
+const lx=xL-12-(labelColL[s.name]?104:0);
+ctx.strokeText(`${s.name} ${s.r15.toFixed(2)}`,lx,ly);
+ctx.fillText(`${s.name} ${s.r15.toFixed(2)}`,lx,ly);
 ctx.textAlign="left";
 const ry=Y(s.r25)+(labelOffR[s.name]||4);
 ctx.strokeText(`${s.r25.toFixed(2)} ${s.name}`,xR+12,ry);
