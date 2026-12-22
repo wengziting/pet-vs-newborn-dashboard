@@ -114,7 +114,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <h2>十年變化：誰最早交叉，誰衝最快？（2015 vs 2025）</h2>
 <p>斜率圖把每個縣市 2015 年和 2025 年的毛孩／新生兒比連起來，線越陡、十年間變得越劇烈；水平虛線是比值 1，也就是「毛孩開始贏小孩」的交叉線。線的顏色是交叉的早晚：<span style="color:#3e8e5a"><b>綠色 2015 年已交叉</b></span>、<span style="color:#c96f2e"><b>橘色 2016–2017 年</b></span>、<span style="color:#3a6ea5"><b>藍色 2020–2022 年</b></span>，黑虛線是全部縣市合計，金門是紅線。線太多看不清楚時，用圖上面的查詢框打縣市名，其他線會變淡、只留你要的那條，名字也會標出來；滑鼠停在線上可以看到數字。</p>
 <div class="quad-search"><label for="slopeSearch">查詢縣市</label><input id="slopeSearch" list="slopeCounties" placeholder="輸入縣市名，例如：臺東" autocomplete="off"><datalist id="slopeCounties"></datalist><button id="slopeClear" type="button">清除</button><span id="slopeInfo">打字或從清單選，該縣市的線會被標紅、其他變淡，總覽的 KPI 與折線也會切過去。</span></div>
-<div class="quad-wrap"><canvas id="slope" width="920" height="600"></canvas><div id="slopeTip"></div></div>
+<div class="quad-wrap"><canvas id="slope" width="920" height="940"></canvas><div id="slopeTip"></div></div>
 <p><b>衝最快的是新竹縣</b>：比值從 0.48 漲到 2.59，十年變成 5.40 倍；基隆 4.70 倍、彰化 4.34 倍、新竹市 4.23 倍、屏東 4.19 倍緊跟在後。漲幅最小的是澎湖（1.35 倍）和臺東（1.89 倍）——但它們 2015 年就已經贏了，是起點太高、不是變慢。金門從 0.83 漲到 1.92（2.32 倍），比全部縣市合計的 3.06 倍（0.78 → 2.38）溫和。</p>
 <h3 style="margin:1rem 0 .3rem">交叉點時間軸：每個縣市哪一年毛孩開始贏小孩</h3>
 <div id="crossTimeline"></div>
@@ -285,7 +285,7 @@ cv.addEventListener("mouseleave",()=>tip.style.opacity=0);
 // decade slope chart (2015 vs 2025 ratio) + crossover timeline
 (function drawSlope(){
 const cv=document.getElementById("slope"),ctx=cv.getContext("2d"),tip=document.getElementById("slopeTip");
-const W=cv.width,H=cv.height,xL=252,xR=700,padT=44,padB=54,yMax=5;
+const W=cv.width,H=cv.height,xL=304,xR=596,padT=44,padB=54,yMax=5;
 const Y=v=>H-padB-v/yMax*(H-padT-padB);
 function stats(name){const rows=REGIONS[name];
 const ratio=y=>{const r=rows.find(r=>r[0]===y);return (r[1]+r[2])/r[3];};
@@ -297,9 +297,18 @@ const counties=Object.keys(REGIONS).filter(n=>n!=="全國").map(stats);
 const agg=stats("全國");agg.name="全部縣市";
 const era=c=>c<=2015?"#3e8e5a":c<=2017?"#c96f2e":"#3a6ea5";
 const labelled=new Set(["花蓮縣","基隆市","臺東縣","南投縣","嘉義縣","新竹縣","澎湖縣","金門縣","臺北市","全部縣市"]);
-const labelOffL={"澎湖縣":-4,"嘉義縣":-8,"南投縣":4,"基隆市":4,"金門縣":8,"全部縣市":10,"新竹縣":3,"臺北市":18};
-const labelColL={"嘉義縣":1,"基隆市":1,"全部縣市":1,"臺北市":1}; // second column, staggered
-const labelOffR={"南投縣":-9,"嘉義縣":11,"澎湖縣":-13,"臺北市":14};
+// label layout: every county labelled both ends, two staggered columns,
+// minimum spacing enforced, leader lines connect displaced labels to dots
+function layout(key){
+const items=[...counties,agg].sort((a,b)=>b[key]-a[key]);const pos={};
+[0,1].forEach(col=>{
+const colItems=items.filter((_,i)=>i%2===col);
+let prev=-1e9;
+colItems.forEach(s=>{const y=Math.max(Y(s[key]),prev+27);pos[s.name]={y,col};prev=y;});
+let next=H-72;
+[...colItems].reverse().forEach(s=>{pos[s.name].y=Math.min(pos[s.name].y,next);next=pos[s.name].y-27;});
+});
+return pos;}
 let selected="全部縣市";
 let dimSet=null; // search matches; null = show all
 function draw(){
@@ -310,7 +319,10 @@ for(let v=0;v<=5;v++){ctx.strokeStyle=v===1?"#b23a48":"#eadfd2";
 ctx.setLineDash(v===1?[6,5]:[]);ctx.beginPath();
 ctx.moveTo(xL-30,Y(v));ctx.lineTo(xR+30,Y(v));ctx.stroke();ctx.setLineDash([]);
 ctx.fillStyle=v===1?"#b23a48":"#7a6a5c";ctx.textAlign="right";ctx.fillText(v,34,Y(v)+4);}
-ctx.fillStyle="#b23a48";ctx.textAlign="left";ctx.fillText("交叉線（比值 = 1）",xR+38,Y(1)+4);
+ctx.font="bold 13px sans-serif";ctx.textAlign="center";
+ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.9)";
+ctx.strokeText("交叉線（比值 = 1）",(xL+xR)/2,Y(1)-9);
+ctx.fillStyle="#b23a48";ctx.fillText("交叉線（比值 = 1）",(xL+xR)/2,Y(1)-9);
 // year titles
 ctx.font="bold 16px sans-serif";ctx.fillStyle="#2b2118";ctx.textAlign="center";
 ctx.fillText("2015 年",xL,28);ctx.fillText("2025 年",xR,28);
@@ -326,26 +338,37 @@ ctx.beginPath();ctx.moveTo(xL,Y(s.r15));ctx.lineTo(xR,Y(s.r25));
 if(s.name==="全部縣市"&&!sel){ctx.strokeStyle="#2b2118";ctx.setLineDash([7,5]);ctx.lineWidth=2.4;}
 else if(sel){ctx.strokeStyle="#b23a48";ctx.setLineDash([]);ctx.lineWidth=3.6;}
 else if(isHi(s)){ctx.strokeStyle=era(s.cross);ctx.setLineDash([]);ctx.lineWidth=2.8;}
-else{ctx.strokeStyle=era(s.cross)+"66";ctx.setLineDash([]);ctx.lineWidth=1.5;}
+else{ctx.strokeStyle=era(s.cross)+"99";ctx.setLineDash([]);ctx.lineWidth=1.7;}
 ctx.stroke();ctx.setLineDash([]);
 [[xL,s.r15],[xR,s.r25]].forEach(([x,v])=>{ctx.beginPath();ctx.arc(x,Y(v),sel?5:3.6,0,7);
 ctx.fillStyle=sel?"#b23a48":(s.name==="全部縣市"?"#2b2118":era(s.cross));ctx.fill();});
 });
 ctx.globalAlpha=1;
-all.filter(s=>isHi(s)&&(!dimSet||dimSet.has(s.name))).forEach(s=>{
+const posL=layout("r15"),posR=layout("r25");
+all.forEach(s=>{
+const dimmed=dimSet&&!dimSet.has(s.name);
+ctx.globalAlpha=dimmed?0.15:1;
 ctx.font=(s.name===selected?"bold ":"")+"13px sans-serif";
 ctx.fillStyle=s.name===selected?"#b23a48":"#2b2118";
 ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.85)";
+// left label + leader line
+const L=posL[s.name],lx=xL-14-L.col*112,ly=L.y+4;
+if(Math.abs(L.y-Y(s.r15))>10){ctx.beginPath();ctx.strokeStyle="#cbb9a3";ctx.lineWidth=1;
+ctx.moveTo(lx+5,ly-4);ctx.lineTo(xL-7,Y(s.r15));ctx.stroke();
+ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.85)";}
 ctx.textAlign="right";
-const ly=Y(s.r15)+(labelOffL[s.name]||4);
-const lx=xL-12-(labelColL[s.name]?104:0);
 ctx.strokeText(`${s.name} ${s.r15.toFixed(2)}`,lx,ly);
 ctx.fillText(`${s.name} ${s.r15.toFixed(2)}`,lx,ly);
+// right label + leader line
+const R=posR[s.name],rx=xR+14+R.col*118,ry=R.y+4;
+if(Math.abs(R.y-Y(s.r25))>10){ctx.beginPath();ctx.strokeStyle="#cbb9a3";ctx.lineWidth=1;
+ctx.moveTo(rx-5,ry-4);ctx.lineTo(xR+7,Y(s.r25));ctx.stroke();
+ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.85)";}
 ctx.textAlign="left";
-const ry=Y(s.r25)+(labelOffR[s.name]||4);
-ctx.strokeText(`${s.r25.toFixed(2)} ${s.name}`,xR+12,ry);
-ctx.fillText(`${s.r25.toFixed(2)} ${s.name}`,xR+12,ry);
+ctx.strokeText(`${s.r25.toFixed(2)} ${s.name}`,rx,ry);
+ctx.fillText(`${s.r25.toFixed(2)} ${s.name}`,rx,ry);
 });
+ctx.globalAlpha=1;
 }
 draw();
 window.__slopeHighlight=name=>{selected=name==="全國"?"全部縣市":name;
