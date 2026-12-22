@@ -112,7 +112,8 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <div class="page" id="page-decade">
 <section>
 <h2>十年變化：誰最早交叉，誰衝最快？（2015 vs 2025）</h2>
-<p>斜率圖把每個縣市 2015 年和 2025 年的毛孩／新生兒比連起來，線越陡、十年間變得越劇烈；水平虛線是比值 1，也就是「毛孩開始贏小孩」的交叉線。線的顏色是交叉的早晚：<span style="color:#3e8e5a"><b>綠色 2015 年已交叉</b></span>、<span style="color:#c96f2e"><b>橘色 2016–2017 年</b></span>、<span style="color:#3a6ea5"><b>藍色 2020–2022 年</b></span>，黑虛線是全部縣市合計，金門是紅線。用上面的地區選單或四象限查詢選一個縣市，它的線會被標紅；滑鼠停在線上可以看到數字。</p>
+<p>斜率圖把每個縣市 2015 年和 2025 年的毛孩／新生兒比連起來，線越陡、十年間變得越劇烈；水平虛線是比值 1，也就是「毛孩開始贏小孩」的交叉線。線的顏色是交叉的早晚：<span style="color:#3e8e5a"><b>綠色 2015 年已交叉</b></span>、<span style="color:#c96f2e"><b>橘色 2016–2017 年</b></span>、<span style="color:#3a6ea5"><b>藍色 2020–2022 年</b></span>，黑虛線是全部縣市合計，金門是紅線。線太多看不清楚時，用圖上面的查詢框打縣市名，其他線會變淡、只留你要的那條，名字也會標出來；滑鼠停在線上可以看到數字。</p>
+<div class="quad-search"><label for="slopeSearch">查詢縣市</label><input id="slopeSearch" list="slopeCounties" placeholder="輸入縣市名，例如：臺東" autocomplete="off"><datalist id="slopeCounties"></datalist><button id="slopeClear" type="button">清除</button><span id="slopeInfo">打字或從清單選，該縣市的線會被標紅、其他變淡，總覽的 KPI 與折線也會切過去。</span></div>
 <div class="quad-wrap"><canvas id="slope" width="920" height="600"></canvas><div id="slopeTip"></div></div>
 <p><b>衝最快的是新竹縣</b>：比值從 0.48 漲到 2.59，十年變成 5.40 倍；基隆 4.70 倍、彰化 4.34 倍、新竹市 4.23 倍、屏東 4.19 倍緊跟在後。漲幅最小的是澎湖（1.35 倍）和臺東（1.89 倍）——但它們 2015 年就已經贏了，是起點太高、不是變慢。金門從 0.83 漲到 1.92（2.32 倍），比全部縣市合計的 3.06 倍（0.78 → 2.38）溫和。</p>
 <h3 style="margin:1rem 0 .3rem">交叉點時間軸：每個縣市哪一年毛孩開始贏小孩</h3>
@@ -295,10 +296,11 @@ cross:crossRow?crossRow[0]:null,catCross:catRow?catRow[0]:null};}
 const counties=Object.keys(REGIONS).filter(n=>n!=="全國").map(stats);
 const agg=stats("全國");agg.name="全部縣市";
 const era=c=>c<=2015?"#3e8e5a":c<=2017?"#c96f2e":"#3a6ea5";
-const labelled=new Set(["花蓮縣","基隆市","新竹縣","澎湖縣","金門縣","臺北市","全部縣市"]);
+const labelled=new Set(["花蓮縣","基隆市","臺東縣","新竹縣","澎湖縣","金門縣","臺北市","全部縣市"]);
 const labelOffL={"澎湖縣":-4,"基隆市":-6,"金門縣":3,"全部縣市":15,"新竹縣":3,"臺北市":23};
 const labelOffR={"澎湖縣":-13,"臺北市":14};
 let selected="全部縣市";
+let dimSet=null; // search matches; null = show all
 function draw(){
 ctx.clearRect(0,0,W,H);
 // gridlines + y ticks
@@ -314,10 +316,11 @@ ctx.fillText("2015 年",xL,28);ctx.fillText("2025 年",xR,28);
 ctx.font="13px sans-serif";ctx.fillStyle="#7a6a5c";
 ctx.fillText("毛孩／新生兒比",xL,H-16);ctx.fillText("毛孩／新生兒比",xR,H-16);
 const all=[...counties,agg];
-const isHi=s=>labelled.has(s.name)||s.name===selected;
+const isHi=s=>labelled.has(s.name)||s.name===selected||(dimSet&&dimSet.has(s.name));
 // faint lines first, highlighted on top
 [...all.filter(s=>!isHi(s)),...all.filter(isHi)].forEach(s=>{
 const sel=s.name===selected;
+ctx.globalAlpha=(dimSet&&!dimSet.has(s.name))?0.10:1;
 ctx.beginPath();ctx.moveTo(xL,Y(s.r15));ctx.lineTo(xR,Y(s.r25));
 if(s.name==="全部縣市"&&!sel){ctx.strokeStyle="#2b2118";ctx.setLineDash([7,5]);ctx.lineWidth=2.4;}
 else if(sel){ctx.strokeStyle="#b23a48";ctx.setLineDash([]);ctx.lineWidth=3.6;}
@@ -327,7 +330,8 @@ ctx.stroke();ctx.setLineDash([]);
 [[xL,s.r15],[xR,s.r25]].forEach(([x,v])=>{ctx.beginPath();ctx.arc(x,Y(v),sel?5:3.6,0,7);
 ctx.fillStyle=sel?"#b23a48":(s.name==="全部縣市"?"#2b2118":era(s.cross));ctx.fill();});
 });
-all.filter(isHi).forEach(s=>{
+ctx.globalAlpha=1;
+all.filter(s=>isHi(s)&&(!dimSet||dimSet.has(s.name))).forEach(s=>{
 ctx.font=(s.name===selected?"bold ":"")+"13px sans-serif";
 ctx.fillStyle=s.name===selected?"#b23a48":"#2b2118";
 ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.85)";
@@ -342,7 +346,12 @@ ctx.fillText(`${s.r25.toFixed(2)} ${s.name}`,xR+12,ry);
 });
 }
 draw();
-window.__slopeHighlight=name=>{selected=name==="全國"?"全部縣市":name;draw();};
+window.__slopeHighlight=name=>{selected=name==="全國"?"全部縣市":name;
+if(dimSet&&!dimSet.has(selected)){dimSet=null;
+const inp=document.getElementById("slopeSearch");if(inp)inp.value="";
+const inf=document.getElementById("slopeInfo");
+if(inf)inf.textContent="打字或從清單選，該縣市的線會被標紅、其他變淡，總覽的 KPI 與折線也會切過去。";}
+draw();};
 // tooltip: nearest line segment
 function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1;
 const t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy)));
@@ -359,6 +368,31 @@ tip.style.top=Math.max(0,my/H*rect.height-10)+"px";tip.style.opacity=1;}
 cv.addEventListener("mousemove",showTip);
 cv.addEventListener("click",showTip);
 cv.addEventListener("mouseleave",()=>tip.style.opacity=0);
+
+// slope county search: highlight one line, dim the rest
+const sSearch=document.getElementById("slopeSearch"),
+sInfo=document.getElementById("slopeInfo");
+document.getElementById("slopeCounties").innerHTML=
+counties.map(s=>`<option value="${s.name}">`).join("");
+const normS=t=>t.trim().replace(/台/g,"臺");
+function slopeMatches(q){q=normS(q);if(!q)return[];
+return counties.filter(s=>s.name.includes(q)||s.name.replace(/[縣市]$/,"").includes(q));}
+function slopeInfoText(s){return `${s.name}：2015 年 ${s.r15.toFixed(2)} → 2025 年 ${s.r25.toFixed(2)}（${(s.r25/s.r15).toFixed(2)} 倍），交叉點 ${s.cross<=2015?"2015 年以前":s.cross+" 年"}，只算貓 ${s.catCross} 年。`;}
+function applySlopeSearch(){
+const q=sSearch.value.trim();
+if(!q){dimSet=null;sInfo.textContent="打字或從清單選，該縣市的線會被標紅、其他變淡，總覽的 KPI 與折線也會切過去。";draw();return;}
+const m=slopeMatches(q);
+if(!m.length){dimSet=new Set();sInfo.textContent="找不到這個縣市，試試完整名稱或前兩個字。";draw();return;}
+dimSet=new Set(m.map(s=>s.name));
+if(m.length===1){sInfo.textContent=slopeInfoText(m[0]);render(m[0].name);}
+else{sInfo.textContent="找到 "+m.map(s=>s.name).join("、")+"，再多打一個字或從清單選一個。";draw();}
+}
+sSearch.addEventListener("input",applySlopeSearch);
+sSearch.addEventListener("keydown",e=>{if(e.key!=="Enter")return;
+const m=slopeMatches(sSearch.value);
+if(m.length){sSearch.value=m[0].name;applySlopeSearch();}});
+document.getElementById("slopeClear").addEventListener("click",()=>{
+sSearch.value="";dimSet=null;render("全國");sSearch.focus();});
 // crossover timeline chips grouped by year
 const byYear={};
 counties.forEach(s=>{(byYear[s.cross]=byYear[s.cross]||[]).push(s);});
