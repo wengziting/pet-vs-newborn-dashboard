@@ -387,7 +387,7 @@ const s=[...counties,agg].map(s=>({s,d:segDist(mx,my,xL,Y(s.r15),xR,Y(s.r25))}))
 .sort((a,b)=>a.d-b.d)[0];
 if(!s||s.d>14){tip.style.opacity=0;return;}
 const v=s.s;
-tip.innerHTML=`<b>${v.name}</b><br>2015 年 ${v.r15.toFixed(2)} → 2025 年 ${v.r25.toFixed(2)}（${(v.r25/v.r15).toFixed(2)} 倍）<br>交叉點 ${v.cross<=2015?"2015 年以前":v.cross+" 年"}，只算貓 ${v.catCross} 年`;
+tip.innerHTML=`<b>${v.name}</b><br>2015 年 ${v.r15.toFixed(2)} → 2025 年 ${v.r25.toFixed(2)}（${(v.r25/v.r15).toFixed(2)} 倍）<br>犬貓合計交叉點 ${v.cross<=2015?"2015 年以前":v.cross+" 年"}；只算貓的話 ${v.catCross} 年也超過新生兒`;
 tip.style.left=Math.min(rect.width-230,mx/W*rect.width+14)+"px";
 tip.style.top=Math.max(0,my/H*rect.height-10)+"px";tip.style.opacity=1;}
 cv.addEventListener("mousemove",showTip);
@@ -402,7 +402,7 @@ counties.map(s=>`<option value="${s.name}">`).join("");
 const normS=t=>t.trim().replace(/台/g,"臺");
 function slopeMatches(q){q=normS(q);if(!q)return[];
 return counties.filter(s=>s.name.includes(q)||s.name.replace(/[縣市]$/,"").includes(q));}
-function slopeInfoText(s){return `${s.name}：2015 年 ${s.r15.toFixed(2)} → 2025 年 ${s.r25.toFixed(2)}（${(s.r25/s.r15).toFixed(2)} 倍），交叉點 ${s.cross<=2015?"2015 年以前":s.cross+" 年"}，只算貓 ${s.catCross} 年。`;}
+function slopeInfoText(s){return `${s.name}：2015 年 ${s.r15.toFixed(2)} → 2025 年 ${s.r25.toFixed(2)}（${(s.r25/s.r15).toFixed(2)} 倍），犬貓合計交叉點 ${s.cross<=2015?"2015 年以前":s.cross+" 年"}；只算貓的話 ${s.catCross} 年也超過新生兒。`;}
 function applySlopeSearch(){
 const q=sSearch.value.trim();
 if(!q){dimSet=null;sInfo.textContent="打字或從清單選，該縣市的線會被標紅、其他變淡，總覽的 KPI 與折線也會切過去。";draw();return;}
