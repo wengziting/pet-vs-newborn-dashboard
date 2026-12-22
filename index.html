@@ -35,7 +35,11 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:.42rem 
 .quad-search button{font-size:.95rem;padding:.45rem .8rem;border:1px solid var(--line);border-radius:9px;background:#fdf3e7;color:var(--ink);cursor:pointer}
 #quadInfo{color:var(--muted);font-size:.93rem}
 .quad-wrap{position:relative}
-#quadTip{position:absolute;pointer-events:none;background:#2b2118;color:#fff;padding:.45rem .65rem;border-radius:8px;font-size:.85rem;line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
+#quadTip,#slopeTip{position:absolute;pointer-events:none;background:#2b2118;color:#fff;padding:.45rem .65rem;border-radius:8px;font-size:.85rem;line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
+.cross-row{display:grid;grid-template-columns:6.2rem 1fr;gap:.6rem;align-items:start;margin:.45rem 0}
+.cross-year{font-weight:800;color:var(--accent);text-align:right;padding-top:.18rem}
+.chip{display:inline-block;border:1px solid var(--line);background:#fdf3e7;border-radius:999px;padding:.12rem .65rem;margin:.12rem .15rem;font-size:.92rem}
+.chip.kinmen{border-color:var(--dog);color:var(--dog);font-weight:700}
 footer{color:var(--muted);font-size:.88rem;text-align:center;padding:0 1.2rem 2.4rem}
 a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 </style>
@@ -84,6 +88,16 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 </div>
 <div class="quad-wrap"><canvas id="quad" width="920" height="560"></canvas><div id="quadTip"></div></div>
 <p><b>花蓮、臺東是真的愛養</b>：每千人登記 21.5、22.5 隻，約是平均的兩倍，出生率還在平均附近甚至以上，比值高主要靠寵物那一邊。<b>基隆正好相反</b>：比值 4.32 全台第二高，但每千人登記 12.48 只略高於平均，粗出生率 2.89‰ 卻是全台最低——它的高比值幾乎全是少子化撐出來的。<b>金門落在「單純少子化」格</b>：每千人登記 7.70 低於平均，出生率 4.01‰ 也低，比值 1.92 不是因為登記踴躍，而是小孩少；臺南、新北、嘉義市、連江也在這一格。把滑鼠停在泡泡上（或點一下）可以看到每個縣市的數字。</p>
+</section>
+
+<section>
+<h2>十年變化：誰最早交叉，誰衝最快？（2015 vs 2025）</h2>
+<p>斜率圖把每個縣市 2015 年和 2025 年的毛孩／新生兒比連起來，線越陡、十年間變得越劇烈；水平虛線是比值 1，也就是「毛孩開始贏小孩」的交叉線。線的顏色是交叉的早晚：<span style="color:#3e8e5a"><b>綠色 2015 年已交叉</b></span>、<span style="color:#c96f2e"><b>橘色 2016–2017 年</b></span>、<span style="color:#3a6ea5"><b>藍色 2020–2022 年</b></span>，黑虛線是全部縣市合計，金門是紅線。用上面的地區選單或四象限查詢選一個縣市，它的線會被標紅；滑鼠停在線上可以看到數字。</p>
+<div class="quad-wrap"><canvas id="slope" width="920" height="600"></canvas><div id="slopeTip"></div></div>
+<p><b>衝最快的是新竹縣</b>：比值從 0.48 漲到 2.59，十年變成 5.40 倍；基隆 4.70 倍、彰化 4.34 倍、新竹市 4.23 倍、屏東 4.19 倍緊跟在後。漲幅最小的是澎湖（1.35 倍）和臺東（1.89 倍）——但它們 2015 年就已經贏了，是起點太高、不是變慢。金門從 0.83 漲到 1.92（2.32 倍），比全部縣市合計的 3.06 倍（0.78 → 2.38）溫和。</p>
+<h3 style="margin:1rem 0 .3rem">交叉點時間軸：每個縣市哪一年毛孩開始贏小孩</h3>
+<div id="crossTimeline"></div>
+<p>故事在這裡：<b>2015 年就有 5 個縣市已經交叉</b>（花蓮、臺東、澎湖、臺南、嘉義縣），2016–2017 年再增加 8 個，<b>2017 年底已有 13 個縣市過半</b>——但全部縣市合計要到 2018 年才交叉，因為人口多的大都會最晚：新北、彰化、嘉義市、金門、新竹縣 2020 年，臺北 2021 年，桃園、新竹市、連江 2022 年最後一批。換句話說，「毛孩比小孩多」先在東部和中南部縣市發生，最後才輪到都會區。只算貓的話最早是臺東（2017 年），最晚的 7 個縣市到 2025 年才靠貓單獨贏過新生兒。</p>
 </section>
 
 <section>
@@ -244,6 +258,92 @@ cv.addEventListener("mousemove",showTip);
 cv.addEventListener("click",showTip);
 cv.addEventListener("mouseleave",()=>tip.style.opacity=0);
 })();
+// decade slope chart (2015 vs 2025 ratio) + crossover timeline
+(function drawSlope(){
+const cv=document.getElementById("slope"),ctx=cv.getContext("2d"),tip=document.getElementById("slopeTip");
+const W=cv.width,H=cv.height,xL=190,xR=730,padT=44,padB=54,yMax=5;
+const Y=v=>H-padB-v/yMax*(H-padT-padB);
+function stats(name){const rows=REGIONS[name];
+const ratio=y=>{const r=rows.find(r=>r[0]===y);return (r[1]+r[2])/r[3];};
+const crossRow=rows.find(r=>r[1]+r[2]>r[3]);
+const catRow=rows.find(r=>r[2]>r[3]);
+return {name,r15:ratio(2015),r25:ratio(2025),
+cross:crossRow?crossRow[0]:null,catCross:catRow?catRow[0]:null};}
+const counties=Object.keys(REGIONS).filter(n=>n!=="全國").map(stats);
+const agg=stats("全國");agg.name="全部縣市";
+const era=c=>c<=2015?"#3e8e5a":c<=2017?"#c96f2e":"#3a6ea5";
+const labelled=new Set(["花蓮縣","基隆市","新竹縣","澎湖縣","金門縣","臺北市","全部縣市"]);
+const labelOffL={"澎湖縣":-4,"基隆市":-6,"金門縣":3,"全部縣市":15,"新竹縣":3,"臺北市":23};
+const labelOffR={"澎湖縣":-13,"臺北市":14};
+let selected="全部縣市";
+function draw(){
+ctx.clearRect(0,0,W,H);
+// gridlines + y ticks
+ctx.font="13px sans-serif";ctx.lineWidth=1;
+for(let v=0;v<=5;v++){ctx.strokeStyle=v===1?"#b23a48":"#eadfd2";
+ctx.setLineDash(v===1?[6,5]:[]);ctx.beginPath();
+ctx.moveTo(xL-30,Y(v));ctx.lineTo(xR+30,Y(v));ctx.stroke();ctx.setLineDash([]);
+ctx.fillStyle=v===1?"#b23a48":"#7a6a5c";ctx.textAlign="right";ctx.fillText(v,xL-38,Y(v)+4);}
+ctx.fillStyle="#b23a48";ctx.textAlign="left";ctx.fillText("交叉線（比值 = 1）",xR+38,Y(1)+4);
+// year titles
+ctx.font="bold 16px sans-serif";ctx.fillStyle="#2b2118";ctx.textAlign="center";
+ctx.fillText("2015 年",xL,28);ctx.fillText("2025 年",xR,28);
+ctx.font="13px sans-serif";ctx.fillStyle="#7a6a5c";
+ctx.fillText("毛孩／新生兒比",xL,H-16);ctx.fillText("毛孩／新生兒比",xR,H-16);
+const all=[...counties,agg];
+const isHi=s=>labelled.has(s.name)||s.name===selected;
+// faint lines first, highlighted on top
+[...all.filter(s=>!isHi(s)),...all.filter(isHi)].forEach(s=>{
+const sel=s.name===selected;
+ctx.beginPath();ctx.moveTo(xL,Y(s.r15));ctx.lineTo(xR,Y(s.r25));
+if(s.name==="全部縣市"&&!sel){ctx.strokeStyle="#2b2118";ctx.setLineDash([7,5]);ctx.lineWidth=2.4;}
+else if(sel){ctx.strokeStyle="#b23a48";ctx.setLineDash([]);ctx.lineWidth=3.6;}
+else if(isHi(s)){ctx.strokeStyle=era(s.cross);ctx.setLineDash([]);ctx.lineWidth=2.8;}
+else{ctx.strokeStyle=era(s.cross)+"66";ctx.setLineDash([]);ctx.lineWidth=1.5;}
+ctx.stroke();ctx.setLineDash([]);
+[[xL,s.r15],[xR,s.r25]].forEach(([x,v])=>{ctx.beginPath();ctx.arc(x,Y(v),sel?5:3.6,0,7);
+ctx.fillStyle=sel?"#b23a48":(s.name==="全部縣市"?"#2b2118":era(s.cross));ctx.fill();});
+});
+all.filter(isHi).forEach(s=>{
+ctx.font=(s.name===selected?"bold ":"")+"13px sans-serif";
+ctx.fillStyle=s.name===selected?"#b23a48":"#2b2118";
+ctx.lineWidth=3.5;ctx.strokeStyle="rgba(255,255,255,.85)";
+ctx.textAlign="right";
+const ly=Y(s.r15)+(labelOffL[s.name]||4);
+ctx.strokeText(`${s.name} ${s.r15.toFixed(2)}`,xL-12,ly);
+ctx.fillText(`${s.name} ${s.r15.toFixed(2)}`,xL-12,ly);
+ctx.textAlign="left";
+const ry=Y(s.r25)+(labelOffR[s.name]||4);
+ctx.strokeText(`${s.r25.toFixed(2)} ${s.name}`,xR+12,ry);
+ctx.fillText(`${s.r25.toFixed(2)} ${s.name}`,xR+12,ry);
+});
+}
+draw();
+window.__slopeHighlight=name=>{selected=name==="全國"?"全部縣市":name;draw();};
+// tooltip: nearest line segment
+function segDist(px,py,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1;
+const t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy)));
+return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));}
+function showTip(e){const rect=cv.getBoundingClientRect();
+const mx=(e.clientX-rect.left)*W/rect.width,my=(e.clientY-rect.top)*H/rect.height;
+const s=[...counties,agg].map(s=>({s,d:segDist(mx,my,xL,Y(s.r15),xR,Y(s.r25))}))
+.sort((a,b)=>a.d-b.d)[0];
+if(!s||s.d>14){tip.style.opacity=0;return;}
+const v=s.s;
+tip.innerHTML=`<b>${v.name}</b><br>2015 年 ${v.r15.toFixed(2)} → 2025 年 ${v.r25.toFixed(2)}（${(v.r25/v.r15).toFixed(2)} 倍）<br>交叉點 ${v.cross<=2015?"2015 年以前":v.cross+" 年"}，只算貓 ${v.catCross} 年`;
+tip.style.left=Math.min(rect.width-230,mx/W*rect.width+14)+"px";
+tip.style.top=Math.max(0,my/H*rect.height-10)+"px";tip.style.opacity=1;}
+cv.addEventListener("mousemove",showTip);
+cv.addEventListener("click",showTip);
+cv.addEventListener("mouseleave",()=>tip.style.opacity=0);
+// crossover timeline chips grouped by year
+const byYear={};
+counties.forEach(s=>{(byYear[s.cross]=byYear[s.cross]||[]).push(s);});
+document.getElementById("crossTimeline").innerHTML=Object.keys(byYear).sort()
+.map(y=>{const list=byYear[y].sort((a,b)=>b.r25-a.r25);
+return `<div class="cross-row"><div class="cross-year">${y==="2015"?"≤ 2015":y}</div><div>${
+list.map(s=>`<span class="chip${s.name==="金門縣"?" kinmen":""}">${s.name}</span>`).join("")}</div></div>`;}).join("");
+})();
 // region picker
 const sel=document.getElementById("region");
 Object.keys(REGIONS).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=(name==="全國"?"全部縣市":name);sel.appendChild(o);});
@@ -299,6 +399,7 @@ document.getElementById("tableTitle").textContent=(name==="全國"?"全部縣市
 document.querySelector("#annualTable tbody").innerHTML=rows.map(([y,d,c,b])=>{
 const p=d+c;return `<tr><td>${y}</td><td>${fmt(d)}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td>${fmt(b)}</td><td>${(p/b).toFixed(2)}</td></tr>`}).join("");
 drawTrend(rows,cross?cross[0]:null);
+if(window.__slopeHighlight)window.__slopeHighlight(name);
 }
 sel.addEventListener("change",()=>render(sel.value));
 render("全國");
