@@ -91,6 +91,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <button type="button" data-page="decade">十年變化</button>
 <button type="button" data-page="catdog">貓 vs 狗</button>
 <button type="button" data-page="table">資料表</button>
+<button type="button" data-page="stock">收尾：存量對存量</button>
 <button type="button" data-page="notes">說明與來源</button>
 </nav>
 <div class="modebar" aria-label="計算範圍切換">
@@ -146,6 +147,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <div class="page" id="page-decade">
 <section>
 <h2 id="slopeTitle">十年變化：誰最早交叉，誰衝最快？（2015 vs 2025）</h2>
+<p style="color:var(--muted);font-size:.9rem;margin:.1rem 0 .6rem">註：本頁解讀文字的數字會隨「計算範圍」切換重算；若看到寫死的縣市倍數，以犬貓合計為準。</p>
 <p>斜率圖把每個縣市 2015 年和 2025 年的<span class="modeName">毛孩</span>／新生兒比連起來，線越陡、十年間變得越劇烈；水平虛線是比值 1，也就是「毛孩開始贏小孩」的交叉線。線的顏色是交叉的早晚：<span style="color:#3e8e5a"><b>綠色最早（2015 年已交叉）</b></span>、<span style="color:#c96f2e"><b>橘色 2016–2017 年</b></span>、<span style="color:#3a6ea5"><b>藍色較晚（2020 年以後）</b></span>，灰色是尚未交叉，黑虛線是全部縣市合計，選到的縣市是紅線。切換上面的計算範圍（合計／只看貓／只看狗），這張圖和交叉時間軸會一起重算。線太多看不清楚時，用圖上面的查詢框打縣市名，其他線會變淡、只留你要的那條，名字也會標出來；滑鼠停在線上可以看到數字。</p>
 <div class="quad-search"><label for="slopeSearch">查詢縣市</label><input id="slopeSearch" list="slopeCounties" placeholder="輸入縣市名，例如：臺東" autocomplete="off"><datalist id="slopeCounties"></datalist><button id="slopeClear" type="button">清除</button><span id="slopeInfo">打字或從清單選，該縣市的線會被標紅、其他變淡，總覽的 KPI 與折線也會切過去。</span></div>
 <div class="quad-wrap"><canvas id="slope" width="920" height="940"></canvas><div id="slopeTip"></div></div>
@@ -162,6 +164,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <div class="page" id="page-catdog">
 <section>
 <h2>貓 vs 狗：十年從狗派翻成貓派</h2>
+<p style="color:var(--muted);font-size:.9rem;margin:.1rem 0 .6rem">註：本頁寫死的佔比與敏感度數字以犬貓合計（貓佔新登記比例）為準，不隨「計算範圍」切換改變。</p>
 <p><b>2015 年 22 縣市全部是狗派</b>（貓佔新登記最高的是臺中，也只有 40.5%）；<b>2025 年全部翻成貓派</b>（最低的花蓮也有 54.1%）。全部縣市合計的貓佔比從 31.0% 漲到 69.0%。所以「毛孩贏小孩」這件事，本質上是貓的故事：狗新登記十年還在退，貓一路衝，還加上新生兒腰斬。</p>
 <h3 style="margin:1rem 0 .3rem">2025 年貓狗佔比（100% 堆疊，依貓佔比排序）</h3>
 <div class="legend">
@@ -188,13 +191,13 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 </section>
 </div>
 <div class="page" id="page-notes">
-<section>
+<section id="stockCard">
 <h2>收尾：存量對存量，毛孩真的比小孩多嗎？</h2>
 <p>前面比的都是「流量」：一年新登記的毛孩 vs 一年出生的小孩。換成「存量」對存量——全國現有家犬家貓推估總數 vs 0–14 歲幼年人口——答案還是毛孩比較多，但差距沒有流量比看起來那麼誇張：</p>
 <div class="stock-row"><span>家貓推估（2025）</span><div class="stock-track"><div class="stock-bar" style="width:54.4%;background:#3e8e5a"></div></div><span>174.2 萬隻</span></div>
 <div class="stock-row"><span>家犬推估（2025）</span><div class="stock-track"><div class="stock-bar" style="width:45.6%;background:#b23a48"></div></div><span>146.3 萬隻</span></div>
 <div class="stock-row"><span><b>犬貓合計存量</b></span><div class="stock-track"><div class="stock-bar" style="width:100%;background:#c96f2e"></div></div><span><b>320.5 萬隻</b></span></div>
-<div class="stock-row"><span>0–14 歲幼年人口</span><div class="stock-track"><div class="stock-bar" style="width:83.7%;background:#3a6ea5"></div></div><span>268.2 萬人</span></div>
+<div class="stock-row"><span>0–14 歲幼年人口<br><small style="color:var(--muted)">人口統計幼年人口標準口徑，與犬貓平均壽命區間相近</small></span><div class="stock-track"><div class="stock-bar" style="width:83.7%;background:#3a6ea5"></div></div><span>268.2 萬人</span></div>
 <p>存量比約 <b>1.19 倍</b>（320.5 萬 ÷ 268.2 萬）。家貓存量在 2025 年首度超過家犬（174.2 萬 vs 146.3 萬，2023 年還是狗比較多），跟流量那邊「貓化」的故事一致。但要注意：犬貓存量是農業部電話訪問的<b>推估值</b>（2025 年調查，家貓登記率約 66.5%），抽樣與推估方式歷年有調整；幼年人口是戶籍登記的實際數。兩邊量測方式不同，這個 1.19 倍只能當量級參考，不能當精確值。</p>
 </section>
 
@@ -236,7 +239,16 @@ const counties2025=[
 ["連江縣",1.58],["臺北市",1.47]];
 
 // global calculation mode: total / cat only / dog only
-let PET_MODE="total";
+const shareParams=new URLSearchParams(location.search);
+let PET_MODE=["cat","dog"].includes(shareParams.get("mode"))?shareParams.get("mode"):"total";
+function updateShareURL(){
+const q=new URLSearchParams(location.search);
+if(PET_MODE==="total")q.delete("mode");else q.set("mode",PET_MODE);
+const county=typeof sel!=="undefined"?sel.value:"全國";
+if(!county||county==="全國")q.delete("county");else q.set("county",county);
+const qs=q.toString();
+history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
+}
 const MODE_NAME={total:"毛孩（犬＋貓）",cat:"貓",dog:"狗"};
 const MODE_SHORT={total:"毛孩",cat:"貓",dog:"狗"};
 const modeCount=r=>PET_MODE==="cat"?r[2]:PET_MODE==="dog"?r[1]:r[1]+r[2];
@@ -248,9 +260,11 @@ b.classList.toggle("active",b.dataset.mode===m));
 document.querySelectorAll(".modeName").forEach(el=>el.textContent=MODE_SHORT[m]);
 modeRedraws.forEach(fn=>fn());
 render(sel.value);
+updateShareURL();
 }
-document.querySelectorAll(".modebar button").forEach(b=>
-b.addEventListener("click",()=>setMode(b.dataset.mode)));
+document.querySelectorAll(".modebar button").forEach(b=>{
+b.classList.toggle("active",b.dataset.mode===PET_MODE);
+b.addEventListener("click",()=>setMode(b.dataset.mode));});
 const fmt=n=>n.toLocaleString("zh-Hant-TW");
 const wan=n=>(n/10000).toFixed(1)+" 萬";
 // county bars (2025 ranking, follows calculation mode)
@@ -715,9 +729,14 @@ document.querySelector("#annualTable tbody").innerHTML=rows.map(r=>{
 const [y,d,c,b]=r;return `<tr><td>${y}</td><td>${fmt(d)}</td><td>${fmt(c)}</td><td>${fmt(d+c)}</td><td>${fmt(b)}</td><td>${(modeCount(r)/b).toFixed(2)}</td></tr>`}).join("");
 drawTrend(rows,cross?cross[0]:null);
 if(window.__slopeHighlight)window.__slopeHighlight(name);
+if(typeof sel!=="undefined"&&sel.value===name)updateShareURL();
 }
 sel.addEventListener("change",()=>render(sel.value));
-render("全國");
+const initCounty=shareParams.get("county");
+if(initCounty&&REGIONS[initCounty])sel.value=initCounty;
+if(PET_MODE!=="total"){document.querySelectorAll(".modeName").forEach(el=>el.textContent=MODE_SHORT[PET_MODE]);
+modeRedraws.forEach(fn=>fn());}
+render(sel.value);
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 
 // page tabs: one topic per page, hash-routed
@@ -725,13 +744,20 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 const pages=["overview","ranking","quadrant","decade","catdog","table","notes"];
 const labels={overview:"總覽",ranking:"縣市排名",quadrant:"四象限",decade:"十年變化",catdog:"貓 vs 狗",table:"資料表",notes:"說明與來源"};
 function show(id,scroll){
+const isStock=id==="stock";
+if(isStock)id="notes";
 if(!pages.includes(id))id="overview";
 pages.forEach(p=>document.getElementById("page-"+p).classList.toggle("active",p===id));
 document.querySelectorAll(".tabs button").forEach(b=>{
-const on=b.dataset.page===id;b.classList.toggle("active",on);
+const on=isStock?b.dataset.page==="stock":b.dataset.page===id;
+b.classList.toggle("active",on);
 b.setAttribute("aria-selected",on?"true":"false");});
-if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
-if(scroll)window.scrollTo({top:0,behavior:"smooth"});
+const targetHash=isStock?"#stock":"#"+id;
+if(location.hash!==targetHash)
+history.replaceState(null,"",location.pathname+location.search+targetHash);
+if(isStock){const card=document.getElementById("stockCard");
+if(card)card.scrollIntoView({behavior:scroll?"smooth":"auto",block:"start"});}
+else if(scroll)window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll(".tabs button").forEach(b=>
 b.addEventListener("click",()=>show(b.dataset.page,true)));
