@@ -15,7 +15,7 @@
 header{background:linear-gradient(135deg,#7c4a2d,#c96f2e);color:#fff;padding:2.6rem 1.2rem 2.2rem;text-align:center}
 header h1{margin:0 0 .4rem;font-size:clamp(1.5rem,4.5vw,2.4rem)}header p{margin:0;opacity:.92}
 main{max-width:980px;margin:0 auto;padding:1.2rem}
-.picker{display:flex;align-items:center;gap:.7rem;margin:-2.2rem 0 1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem 1.1rem;box-shadow:0 4px 14px rgba(124,74,45,.08)}
+.picker{display:flex;align-items:center;gap:.7rem;margin:0 0 1rem;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.8rem 1.1rem;box-shadow:0 4px 14px rgba(124,74,45,.08)}
 .picker label{font-weight:700}
 .picker select{font-size:1rem;padding:.45rem .7rem;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin:0 0 1.2rem}
@@ -34,6 +34,14 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:.42rem 
 .quad-search input{font-size:1rem;padding:.45rem .7rem;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-width:11rem}
 .quad-search button{font-size:.95rem;padding:.45rem .8rem;border:1px solid var(--line);border-radius:9px;background:#fdf3e7;color:var(--ink);cursor:pointer}
 #quadInfo{color:var(--muted);font-size:.93rem}
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:.45rem;overflow-x:auto;padding:.65rem .1rem;background:var(--bg);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;font-size:.98rem;font-weight:700;padding:.5rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);cursor:pointer}
+.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.page{display:none}.page.active{display:block}
+.page-nav{display:flex;justify-content:space-between;gap:1rem;margin:.2rem 0 1.2rem}
+.page-nav button{font-size:.95rem;padding:.55rem 1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.page-nav button:disabled{opacity:.35;cursor:default}
 .quad-wrap{position:relative}
 #quadTip,#slopeTip{position:absolute;pointer-events:none;background:#2b2118;color:#fff;padding:.45rem .65rem;border-radius:8px;font-size:.85rem;line-height:1.5;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
 .cross-row{display:grid;grid-template-columns:6.2rem 1fr;gap:.6rem;align-items:start;margin:.45rem 0}
@@ -50,6 +58,15 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <p>台灣寵物登記與新生兒出生趨勢分析（2015–2025）</p>
 </header>
 <main>
+<nav class="tabs" aria-label="儀表板分頁">
+<button type="button" data-page="overview">總覽</button>
+<button type="button" data-page="ranking">縣市排名</button>
+<button type="button" data-page="quadrant">四象限</button>
+<button type="button" data-page="decade">十年變化</button>
+<button type="button" data-page="table">資料表</button>
+<button type="button" data-page="notes">說明與來源</button>
+</nav>
+<div class="page" id="page-overview">
 <div class="picker"><label for="region">選擇地區</label><select id="region"></select><span style="color:var(--muted);font-size:.92rem">KPI、折線與資料表會同步切換</span></div>
 <div class="kpis">
 <div class="kpi"><div class="num" id="kpiCross">–</div><div class="lab" id="kpiCrossLab">犬貓新登記首次超過新生兒的年份</div></div>
@@ -69,13 +86,15 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <canvas id="trend" width="920" height="460"></canvas>
 <p id="trendNote">差距是兩邊一起造成的：新生兒十年從 21.4 萬降到 10.8 萬（約腰斬），貓新登記從 5.2 萬漲到 17.7 萬（3.4 倍），狗則從 11.7 萬高峰降到 8.0 萬。推高毛孩總數的是貓，不是狗。</p>
 </section>
-
+</div>
+<div class="page" id="page-ranking">
 <section>
 <h2>2025 年各縣市毛孩／新生兒比排名</h2>
 <div id="countyBars"></div>
 <p>最高是花蓮（4.58）、基隆（4.32）、臺東（3.87），最低是臺北（1.47），但 22 縣市全部大於 1，連只算貓也全部贏。排名前段多是出生數掉得兇的縣市，比值高不完全是寵物養得多，而是小孩生得少。</p>
 </section>
-
+</div>
+<div class="page" id="page-quadrant">
 <section>
 <h2>四象限：真的愛養，還是單純少子化？（2025）</h2>
 <p>毛孩／新生兒比高，可能是兩種完全不同的原因：寵物登記真的踴躍，或只是小孩生得少。這張圖把兩個原因拆開：<b>X 軸是每千人新生兒出生率（粗出生率）</b>，越右小孩越多；<b>Y 軸是每千人犬貓新登記數</b>，越上登記越踴躍；<b>泡泡大小是 2025 年中人口</b>。兩條虛線是全部縣市平均（粗出生率 4.62‰、每千人登記 11.01 隻），把圖切成四格。從原點連到泡泡的斜率，就是該縣市的毛孩／新生兒比。</p>
@@ -89,7 +108,8 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <div class="quad-wrap"><canvas id="quad" width="920" height="560"></canvas><div id="quadTip"></div></div>
 <p><b>花蓮、臺東是真的愛養</b>：每千人登記 21.5、22.5 隻，約是平均的兩倍，出生率還在平均附近甚至以上，比值高主要靠寵物那一邊。<b>基隆正好相反</b>：比值 4.32 全台第二高，但每千人登記 12.48 只略高於平均，粗出生率 2.89‰ 卻是全台最低——它的高比值幾乎全是少子化撐出來的。<b>金門落在「單純少子化」格</b>：每千人登記 7.70 低於平均，出生率 4.01‰ 也低，比值 1.92 不是因為登記踴躍，而是小孩少；臺南、新北、嘉義市、連江也在這一格。把滑鼠停在泡泡上（或點一下）可以看到每個縣市的數字。</p>
 </section>
-
+</div>
+<div class="page" id="page-decade">
 <section>
 <h2>十年變化：誰最早交叉，誰衝最快？（2015 vs 2025）</h2>
 <p>斜率圖把每個縣市 2015 年和 2025 年的毛孩／新生兒比連起來，線越陡、十年間變得越劇烈；水平虛線是比值 1，也就是「毛孩開始贏小孩」的交叉線。線的顏色是交叉的早晚：<span style="color:#3e8e5a"><b>綠色 2015 年已交叉</b></span>、<span style="color:#c96f2e"><b>橘色 2016–2017 年</b></span>、<span style="color:#3a6ea5"><b>藍色 2020–2022 年</b></span>，黑虛線是全部縣市合計，金門是紅線。用上面的地區選單或四象限查詢選一個縣市，它的線會被標紅；滑鼠停在線上可以看到數字。</p>
@@ -99,14 +119,16 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <div id="crossTimeline"></div>
 <p>故事在這裡：<b>2015 年就有 5 個縣市已經交叉</b>（花蓮、臺東、澎湖、臺南、嘉義縣），2016–2017 年再增加 8 個，<b>2017 年底已有 13 個縣市過半</b>——但全部縣市合計要到 2018 年才交叉，因為人口多的大都會最晚：新北、彰化、嘉義市、金門、新竹縣 2020 年，臺北 2021 年，桃園、新竹市、連江 2022 年最後一批。換句話說，「毛孩比小孩多」先在東部和中南部縣市發生，最後才輪到都會區。只算貓的話最早是臺東（2017 年），最晚的 7 個縣市到 2025 年才靠貓單獨贏過新生兒。</p>
 </section>
-
+</div>
+<div class="page" id="page-table">
 <section>
 <h2 id="tableTitle">歷年資料表</h2>
 <div class="scroll"><table id="annualTable">
 <thead><tr><th>年</th><th>狗新登記</th><th>貓新登記</th><th>合計</th><th>新生兒</th><th>毛孩／新生兒</th></tr></thead>
 <tbody></tbody></table></div>
 </section>
-
+</div>
+<div class="page" id="page-notes">
 <section>
 <h2>怎麼解讀這個數字（限制）</h2>
 <ul>
@@ -128,6 +150,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <li>原始資料與分析程式都在本 repo 的 <code>data/</code> 與 <code>scripts/</code>。</li>
 </ul>
 </section>
+</div>
 </main>
 <footer>小專題資料儀表板 · 資料快照 2026-12-22 · 可安裝為 PWA 離線使用</footer>
 <script>
@@ -404,6 +427,37 @@ if(window.__slopeHighlight)window.__slopeHighlight(name);
 sel.addEventListener("change",()=>render(sel.value));
 render("全國");
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
+
+// page tabs: one topic per page, hash-routed
+(function initTabs(){
+const pages=["overview","ranking","quadrant","decade","table","notes"];
+const labels={overview:"總覽",ranking:"縣市排名",quadrant:"四象限",decade:"十年變化",table:"資料表",notes:"說明與來源"};
+function show(id,scroll){
+if(!pages.includes(id))id="overview";
+pages.forEach(p=>document.getElementById("page-"+p).classList.toggle("active",p===id));
+document.querySelectorAll(".tabs button").forEach(b=>{
+const on=b.dataset.page===id;b.classList.toggle("active",on);
+b.setAttribute("aria-selected",on?"true":"false");});
+if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+if(scroll)window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".tabs button").forEach(b=>
+b.addEventListener("click",()=>show(b.dataset.page,true)));
+// prev / next buttons at the bottom of each page
+pages.forEach((id,i)=>{
+const nav=document.createElement("div");nav.className="page-nav";
+const prev=document.createElement("button");prev.type="button";
+prev.textContent=i>0?"← "+labels[pages[i-1]]:"← 上一頁";prev.disabled=i===0;
+prev.addEventListener("click",()=>show(pages[i-1],true));
+const next=document.createElement("button");next.type="button";
+next.textContent=i<pages.length-1?labels[pages[i+1]]+" →":"下一頁 →";
+next.disabled=i===pages.length-1;
+next.addEventListener("click",()=>show(pages[i+1],true));
+nav.append(prev,next);document.getElementById("page-"+id).appendChild(nav);
+});
+window.addEventListener("hashchange",()=>show(location.hash.slice(1),false));
+show(location.hash.slice(1)||"overview",false);
+})();
 </script>
 </body>
 </html>
