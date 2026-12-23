@@ -91,7 +91,7 @@ a{color:var(--accent)}ul{margin:.3rem 0;padding-left:1.3rem}
 <button type="button" data-page="decade">十年變化</button>
 <button type="button" data-page="catdog">貓 vs 狗</button>
 <button type="button" data-page="table">資料表</button>
-<button type="button" data-page="notes">收尾・說明與來源</button>
+<button type="button" data-page="notes">說明與來源</button>
 </nav>
 <div class="modebar" aria-label="計算範圍切換">
 <span class="mode-lab">計算範圍</span>
@@ -741,7 +741,7 @@ if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}
 // page tabs: one topic per page, hash-routed
 (function initTabs(){
 const pages=["overview","ranking","quadrant","decade","catdog","table","notes"];
-const labels={overview:"總覽",ranking:"縣市排名",quadrant:"四象限",decade:"十年變化",catdog:"貓 vs 狗",table:"資料表",notes:"收尾・說明與來源"};
+const labels={overview:"總覽",ranking:"縣市排名",quadrant:"四象限",decade:"十年變化",catdog:"貓 vs 狗",table:"資料表",notes:"說明與來源"};
 function show(id,scroll){
 const isStock=id==="stock";
 if(isStock)id="notes";
